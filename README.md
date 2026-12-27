@@ -1,30 +1,27 @@
-# MyWorld — Ismail Markhi
+# Ismail Markhi — Portfolio
 
-A career-focused portfolio for Ismail Markhi, a React and Laravel web developer in Morocco. The portfolio showcases selected public projects, technical skills, service offerings, and job or freelance opportunities.
+Personal portfolio of Ismail Markhi, a React and Laravel web developer in Morocco.
 
-## Explore the portfolio
+## Website
 
-- [Portfolio website](https://ismailmarkhi.dev/)
-- [Projects](https://ismailmarkhi.dev/projects): search and filter the gallery by discipline, with source code and available demo links.
-- [Skills](https://ismailmarkhi.dev/skills): core tools and a separate section for developing skills.
-- [Services](https://ismailmarkhi.dev/services): practical web development offerings.
-- [Contact](https://ismailmarkhi.dev/contact): direct contact and email-draft form; no messages are stored by the site.
+- [Home](https://ismailmarkhi.dev/)
+- [Projects](https://ismailmarkhi.dev/projects): real public repositories and available demos.
+- [Skills](https://ismailmarkhi.dev/skills): core technologies and ongoing learning.
+- [Services](https://ismailmarkhi.dev/services): web development services.
+- [Contact](https://ismailmarkhi.dev/contact): direct contact and a local email-draft form.
 
-Featured projects include [OrderTrack](https://github.com/IsmailMarkhi/ordertrack), [FeatureShoes](https://github.com/IsmailMarkhi/fsh), and [Dental Clinic](https://github.com/IsmailMarkhi/Dentist). The project gallery uses clearly marked illustrative UI concepts rather than purported screenshots.
+The portfolio uses React Router and Vite. During production builds, React is rendered to static HTML for every public route, and the client hydrates that markup. Search engines and social crawlers can read the content and route-specific metadata without JavaScript. The generated 404 page is non-indexable. No payment or customer database integration is included.
 
-## Development
-
-This project uses React, Vite, React Router, CSS, and Lucide icons.
+## Local development
 
 ```bash
 npm ci
 npm run dev
 npm run build
+npm run test:seo
 npm run preview
 ```
 
-The production build is generated in `dist/`. Keep the SPA rewrite configuration enabled when deploying with Vercel so direct links to portfolio pages resolve correctly. Project content and contact links are in `src/pages/Portfolio.jsx`; the design system is in `src/portfolio.css`.
+The build outputs `dist/index.html`, `dist/projects.html`, `dist/skills.html`, `dist/services.html`, `dist/contact.html`, and `dist/404.html`. Vercel clean URLs serve each independently. Sitemap and robots are in `public/`. Metadata is centralized in `src/seo.js`; the prerender script is `scripts/prerender.mjs`.
 
-## Contact
-
-[GitHub](https://github.com/IsmailMarkhi) · [LinkedIn](https://www.linkedin.com/in/ismail-markhi-a67033317/) · [Email](mailto:ismailmarkhi17@gmail.com)
+The FeatureShoes preview is a screenshot of the project's actual public catalog, not a mockup.
