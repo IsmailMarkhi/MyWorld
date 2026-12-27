@@ -8,7 +8,7 @@ const DEFAULTS = {
   role: "Web Developer",
   location: "Morocco",
   locale: "en_US",
-  themeColor: "#09090b",
+  themeColor: "#181c18",
   defaultPath: "/",
   defaultImage: `${SITE_URL}/image.png`,
   defaultImageAlt: "Ismail Markhi portfolio preview",
@@ -63,7 +63,7 @@ function uniqueKeywords(input = []) {
 
 function upsertMeta({ key, attr, value, content }) {
   const selector = `meta[${MANAGED_ATTR}="${MANAGED_VALUE}"][${attr}="${value}"]`;
-  let el = document.head.querySelector(selector);
+  let el = document.head.querySelector(selector) || document.head.querySelector(`meta[${attr}="${value}"]`);
 
   if (!el) {
     el = document.createElement("meta");
@@ -78,7 +78,7 @@ function upsertMeta({ key, attr, value, content }) {
 
 function upsertLink({ key, rel, href }) {
   const selector = `link[${MANAGED_ATTR}="${MANAGED_VALUE}"][rel="${rel}"]`;
-  let el = document.head.querySelector(selector);
+  let el = document.head.querySelector(selector) || document.head.querySelector(`link[rel="${rel}"]`);
 
   if (!el) {
     el = document.createElement("link");
