@@ -6,6 +6,7 @@ import {
   PortfolioHome,
   PortfolioProjects,
   PortfolioSkills,
+  PortfolioAbout,
   PortfolioServices,
   PortfolioContact,
   PortfolioNotFound,
@@ -44,6 +45,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<PortfolioHome />} />
         <Route path="/projects" element={<PortfolioProjects />} />
+        <Route path="/about" element={<PortfolioAbout />} />
         <Route path="/skills" element={<PortfolioSkills />} />
         <Route path="/services" element={<PortfolioServices />} />
         <Route path="/contact" element={<PortfolioContact />} />

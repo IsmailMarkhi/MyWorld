@@ -1,219 +1,30 @@
-import { useRef, useState } from "react";
-import { Link, NavLink } from "react-router-dom";
-import { ArrowRight, ArrowUpRight, Download, Menu, X, Search } from "lucide-react";
-
+import { useRef, useState, useSyncExternalStore } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ArrowDown,
+  Download,
+  Menu,
+  X,
+  Search,
+  Github,
+  Linkedin,
+  Plus,
+  Globe2,
+} from "lucide-react";
 import Contact from "../components/Contact";
 import Knot from "../components/Knot";
+import { GH, LINKEDIN, projects, skills, services } from "./work";
 
-const GH = "https://github.com/IsmailMarkhi";
-const LINKEDIN = "https://www.linkedin.com/in/ismail-markhi-a67033317/";
-
-const projects = [
-  {
-    id: "featureshoes",
-    name: "FeatureShoes",
-    category: "Frontend",
-    summary:
-      "Football footwear storefront with product listing, cart, and responsive checkout interface.",
-    code: GH + "/fsh",
-    demo: "https://markhifs.vercel.app/products",
-    stack: ["React", "JavaScript", "Tailwind CSS"],
-    detail: "E-commerce interface",
-    image: "/work/featureshoes.jpg",
-  },
-  {
-    id: "ordertrack",
-    name: "OrderTrack",
-    category: "Full-stack",
-    summary:
-      "An order tracking application split into frontend and backend, designed to organize orders and their changing states.",
-    code: GH + "/ordertrack",
-    stack: ["React", "Laravel", "MySQL"],
-    detail: "Order management system",
-  },
-  {
-    id: "dentist",
-    name: "Dental clinic",
-    category: "Frontend",
-    summary:
-      "Responsive dental practice landing page focused on services and a clear contact journey.",
-    code: GH + "/Dentist",
-    demo: "https://dentist-woad.vercel.app/",
-    stack: ["JavaScript", "HTML", "CSS"],
-    detail: "Business landing page",
-  },
-  {
-    id: "myworld",
-    name: "MyWorld",
-    category: "Frontend",
-    summary:
-      "This portfolio: React components, client-side navigation and pre-rendered, search-friendly public pages.",
-    code: GH + "/MyWorld",
-    demo: "https://ismailmarkhi.dev/",
-    stack: ["React", "Vite", "Static HTML"],
-    detail: "Personal portfolio",
-  },
-  {
-    id: "react",
-    name: "React practice",
-    category: "Practice",
-    summary:
-      "A collection of small React exercises for developing component and state-management skills.",
-    code: GH + "/react-practice-projects",
-    stack: ["React", "JavaScript"],
-    detail: "Learning project",
-  },
-  {
-    id: "oop",
-    name: "OOP practice",
-    category: "Practice",
-    summary: "Programming exercises exploring object-oriented concepts and application logic.",
-    code: GH + "/Poo",
-    stack: ["OOP", "Programming"],
-    detail: "Learning project",
-  },
-  {
-    id: "wordpress",
-    name: "WordPress practice",
-    category: "Practice",
-    summary: "Exploration of website content management and publishing workflows.",
-    code: GH + "/worpress",
-    stack: ["WordPress", "CMS"],
-    detail: "Learning project",
-  },
-  {
-    id: "clock",
-    name: "Current time",
-    category: "Practice",
-    summary: "An interactive clock displaying the current date and time.",
-    code: GH + "/Current-Time",
-    stack: ["HTML", "JavaScript", "CSS"],
-    detail: "Web utility",
-  },
-  {
-    id: "stopwatch",
-    name: "Stopwatch",
-    category: "Practice",
-    summary: "A small JavaScript timing application with start, stop and reset interactions.",
-    code: GH + "/StopWatch",
-    stack: ["HTML", "JavaScript", "CSS"],
-    detail: "Web utility",
-  },
-];
-const skillGroups = [
-  {
-    title: "Frontend",
-    description: "Responsive website and application development.",
-    skills: [
-      "React",
-      "JavaScript",
-      "HTML5",
-      "CSS3",
-      "Tailwind CSS",
-      "Inertia.js",
-      "Bootstrap",
-      "Vite",
-    ],
-  },
-  {
-    title: "Backend & data",
-    description: "Application logic, APIs and relational databases.",
-    skills: ["PHP", "Laravel", "MySQL", "SQL", "REST APIs"],
-  },
-  {
-    title: "Development workflow",
-    description: "Design, version control, collaboration and deployment.",
-    skills: ["Git", "GitHub", "GitLab", "Figma", "Jira", "Responsive design", "Technical SEO"],
-  },
-  {
-    title: "Currently learning",
-    description: "Extending my engineering knowledge through coursework and personal practice.",
-    skills: [
-      "TypeScript",
-      "Node.js",
-      "Express",
-      "Python",
-      "Django",
-      "Next.js",
-      "MongoDB",
-      "Docker",
-      "Linux / Fedora",
-      "Testing",
-      "Web security",
-      "AI integration",
-      "Automation",
-      "CI/CD",
-    ],
-  },
-];
-const roles = [
-  ["Frontend developer", "Job opportunity"],
-  ["Junior full-stack developer", "Job opportunity"],
-  ["Internship / junior software engineering", "Internship"],
-  ["Freelance web development", "Freelance project"],
-];
 const contactUrl = (topic) => "/contact?topic=" + encodeURIComponent(topic);
-
-function ContactLinks() {
-  return (
-    <div className="intro-actions">
-      <Link to={contactUrl("Freelance project")} className="primary-button">
-        Start a project <ArrowRight size={17} />
-      </Link>
-      <Link to={contactUrl("Job opportunity")} className="plain-link">
-        Discuss a role <ArrowUpRight size={17} />
-      </Link>
-    </div>
-  );
-}
-
-const services = [
-  {
-    name: "Business websites and landing pages",
-    description: "Clean, accessible sites for a business, service, portfolio or product.",
-    deliverables: [
-      "Responsive layout",
-      "Clear navigation",
-      "Contact and conversion paths",
-      "On-page SEO setup",
-    ],
-    topic: "Website or landing page",
-  },
-  {
-    name: "Web applications and dashboards",
-    description:
-      "React and Laravel interfaces for working with records, orders and everyday business workflows.",
-    deliverables: [
-      "React user interface",
-      "Laravel / PHP backend",
-      "MySQL data models",
-      "API integration",
-    ],
-    topic: "Web application",
-  },
-  {
-    name: "E-commerce interfaces",
-    description:
-      "Frontend development for product catalogs, shopping flows and store presentation.",
-    deliverables: [
-      "Product pages",
-      "Catalog browsing",
-      "Cart interactions",
-      "Responsive checkout UI",
-    ],
-    topic: "E-commerce interface",
-  },
-  {
-    name: "Existing website improvements",
-    description: "Improve an existing frontend without starting from scratch.",
-    deliverables: [
-      "UI refinements",
-      "Mobile responsiveness",
-      "React component updates",
-      "Technical SEO basics",
-    ],
-    topic: "Website improvements",
-  },
+const findWork = (name) => "/projects?q=" + encodeURIComponent(name);
+const nav = [
+  ["Home", "/"],
+  ["Work", "/projects"],
+  ["About", "/about"],
+  ["Skills", "/skills"],
+  ["Services", "/services"],
 ];
 
 function External({ href, children, ...props }) {
@@ -223,408 +34,541 @@ function External({ href, children, ...props }) {
     </a>
   );
 }
-
-function Project({ project, large = false }) {
+function Brand() {
   return (
-    <article className={"work-item" + (large ? " work-large" : "")}>
-      {project.image && (
-        <External
-          href={project.demo}
-          className="work-image"
-          aria-label={project.name + " live website"}
-        >
-          <img
-            src={project.image}
-            alt={"Screenshot of the " + project.name + " product catalog"}
-            width="1180"
-            height="780"
-            loading="lazy"
-            decoding="async"
-          />
-        </External>
-      )}
-      <div className="work-info">
-        <span className="work-type">{project.detail}</span>
-        <h3>{project.name}</h3>
-        <p>{project.summary}</p>
-        <ul className="tech-list" aria-label="Technologies">
-          {project.stack.map((t) => (
-            <li key={t}>{t}</li>
-          ))}
-        </ul>
-        <div className="work-links">
-          <External href={project.code}>
-            Source code <ArrowUpRight size={14} />
-          </External>
-          {project.demo && (
-            <External href={project.demo}>
-              Visit website <ArrowUpRight size={14} />
-            </External>
-          )}
-        </div>
-      </div>
-    </article>
+    <Link to="/" className="brand" aria-label="Ismail Markhi home">
+      <svg width="52" height="34" viewBox="0 0 52 34" aria-hidden="true">
+        <path
+          fill="currentColor"
+          d="M0 30 5 4h7L7 30zm11 0 5-26h7l4 14L37 4h7l-5 26h-7l2.7-14L26 28h-3l-3.1-12L17.4 30Z"
+        />
+        <path fill="var(--accent)" d="M43 23h7l-1.4 7h-7Z" />
+      </svg>
+    </Link>
   );
 }
-
 export function PortfolioNav() {
   const [menu, setMenu] = useState(false);
   const toggle = useRef(null);
-  function onKeyDown(event) {
-    if (event.key === "Escape" && menu) {
-      setMenu(false);
-      toggle.current?.focus();
-    }
-  }
   return (
     <header
       className="site-header"
-      onKeyDown={onKeyDown}
+      onKeyDown={(e) => {
+        if (e.key === "Escape" && menu) {
+          setMenu(false);
+          toggle.current.focus();
+        }
+      }}
       onBlur={(e) => {
         if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMenu(false);
       }}
     >
-      <div className="container header-inner">
-        <Link to="/" className="wordmark" onClick={() => setMenu(false)}>
-          Ismail Markhi<span>.</span>
-        </Link>
+      <div
+        className="container nav-row"
+        onClickCapture={(e) => {
+          if (e.target.closest("a")) setMenu(false);
+        }}
+      >
+        <Brand />
         <button
-          ref={toggle}
-          className="mobile-toggle"
           type="button"
+          className="mobile-toggle"
+          ref={toggle}
           onClick={() => setMenu(!menu)}
-          aria-expanded={menu}
-          aria-controls="nav-links"
           aria-label={menu ? "Close menu" : "Open menu"}
+          aria-expanded={menu}
+          aria-controls="main-nav"
         >
-          {menu ? <X size={24} /> : <Menu size={24} />}
+          {menu ? <X /> : <Menu />}
         </button>
-        <nav
-          id="nav-links"
-          className={menu ? "nav-links is-open" : "nav-links"}
-          aria-label="Main navigation"
-        >
-          {[
-            ["Home", "/"],
-            ["Work", "/projects"],
-            ["Skills", "/skills"],
-            ["Services", "/services"],
-            ["Contact", "/contact"],
-          ].map(([name, to]) => (
-            <NavLink key={to} to={to} end={to === "/"} onClick={() => setMenu(false)}>
+        <nav id="main-nav" aria-label="Main navigation" className={menu ? "open" : ""}>
+          {nav.map(([name, to]) => (
+            <NavLink key={name} to={to} end>
               {name}
             </NavLink>
           ))}
+          <NavLink className="mobile-contact" to="/contact">
+            Contact
+          </NavLink>
         </nav>
-        <a className="nav-cv" href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-          CV <Download size={15} />
-        </a>
+        <Link className="nav-talk" to="/contact">
+          Get in touch <ArrowUpRight size={17} />
+        </Link>
       </div>
     </header>
   );
 }
-
-function PageHead({ title, description, shape }) {
+function Socials() {
   return (
-    <header className="page-heading container">
-      <div>
-        <h1>{title}</h1>
-        <p>{description}</p>
-      </div>
-      {shape && (
-        <div aria-hidden="true" className={"layers " + shape}>
-          <i />
-          <i />
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
-    </header>
+    <div className="profile-links">
+      <External href={GH}>
+        <Github size={17} /> GitHub
+      </External>
+      <External href={LINKEDIN}>
+        <Linkedin size={17} /> LinkedIn
+      </External>
+    </div>
   );
 }
-
+function ContactLinks() {
+  return (
+    <div className="actions">
+      <Link className="primary-button" to={contactUrl("Freelance project")}>
+        Start a project <ArrowUpRight size={18} />
+      </Link>
+      <Link className="secondary" to={contactUrl("Job opportunity")}>
+        Discuss a role <ArrowUpRight size={18} />
+      </Link>
+    </div>
+  );
+}
 function EndContact() {
   return (
-    <section className="contact-strip container">
+    <section className="container end">
       <div>
-        <h2>Let’s work together.</h2>
-        <p>Open to junior roles, internships and freelance projects.</p>
+        <p className="eyebrow">
+          <i /> Available for work
+        </p>
+        <h2>
+          Let’s work together<span>.</span>
+        </h2>
       </div>
       <ContactLinks />
     </section>
   );
 }
-
-export function PortfolioHome() {
+function Page({ children }) {
   return (
     <main id="main-content" tabIndex={-1} className="page">
-      <section className="home-intro container">
-        <div className="intro-main">
-          <p className="intro-location">
-            <span aria-hidden="true" /> Available for work · Morocco / Remote
-          </p>
-          <h1>
-            Ismail Markhi<span>.</span>
-          </h1>
-          <h2>Full-stack web developer</h2>
-          <p className="intro-copy">
-            I build websites and web apps with React, Laravel and MySQL, from product catalogs to
-            tools that help teams track orders.
-          </p>
-          <ContactLinks />
-          <div className="profile-links">
-            <Link to="/projects">
-              View work <ArrowRight size={14} />
-            </Link>
-            <External href={GH}>
-              GitHub <ArrowUpRight size={14} />
-            </External>
-            <External href={LINKEDIN}>
-              LinkedIn <ArrowUpRight size={14} />
-            </External>
-            <External href="/resume.pdf">
-              Résumé <Download size={14} />
-            </External>
-          </div>
-        </div>
-        <Knot />
-      </section>
-      <section className="container featured">
-        <div className="section-heading">
-          <div>
-            <h2>Selected work</h2>
-            <p>Explore the code or try a live demo.</p>
-          </div>
-          <Link to="/projects" className="plain-link">
-            All projects <ArrowUpRight size={16} />
-          </Link>
-        </div>
-        <div className="featured-grid">
-          <Project project={projects[0]} large />
-          <div className="other-projects">
-            {[projects[1], projects[2], projects[3]].map((p) => (
-              <Project key={p.id} project={p} />
-            ))}
-          </div>
-        </div>
-      </section>
-      <section className="container skills-summary">
-        <div className="section-heading">
-          <div>
-            <h2>Technical skills</h2>
-            <p>My development toolkit and ongoing learning.</p>
-          </div>
-          <Link to="/skills" className="plain-link">
-            All skills <ArrowUpRight size={16} />
-          </Link>
-        </div>
-        <div className="skills-row">
-          {skillGroups.slice(0, 3).map((g) => (
-            <div key={g.title}>
-              <h3>{g.title}</h3>
-              <p>{g.skills.join(" · ")}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-      <section className="container career">
-        <div>
-          <h2>What I'm looking for</h2>
-          <p>
-            Opportunities to contribute to real products, strengthen my engineering skills and work
-            with other developers.
-          </p>
-        </div>
-        <ul>
-          {roles.map(([r, topic]) => (
-            <li key={r}>
-              <Link to={contactUrl(topic)}>
-                {r}
-                <ArrowUpRight size={17} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
-      <EndContact />
+      {children}
     </main>
   );
 }
 
-export function PortfolioProjects() {
+function Heading({ title, kicker, description }) {
+  return (
+    <header className="container heading">
+      <p className="eyebrow">
+        <b /> {kicker}
+      </p>
+      <h1>
+        {title}
+        <span>.</span>
+      </h1>
+      <p>{description}</p>
+    </header>
+  );
+}
+function WorkLinks({ item }) {
+  return (
+    <div className="links">
+      {item.demo && (
+        <External href={item.demo}>
+          Live site <ArrowUpRight size={15} />
+        </External>
+      )}
+      {item.repo && (
+        <External href={GH + "/" + item.repo}>
+          Source code <Github size={15} />
+        </External>
+      )}
+      {!item.repo && !item.demo && (
+        <Link to={contactUrl("Web application")}>
+          Ask about this project <ArrowUpRight size={16} />
+        </Link>
+      )}
+    </div>
+  );
+}
+function Card({ item }) {
+  return (
+    <article className={"project " + item.tone}>
+      <Link className="shot" to={findWork(item.name)} aria-label={"Explore " + item.name}>
+        <img
+          loading="lazy"
+          decoding="async"
+          width="1280"
+          height="840"
+          src={item.image}
+          alt={item.name + " website"}
+        />
+      </Link>
+      <div className="card-title">
+        <h3>
+          <Link to={findWork(item.name)}>{item.name}</Link>
+        </h3>
+        <External href={item.demo} aria-label={"Open " + item.name + " website"}>
+          <ArrowUpRight size={23} />
+        </External>
+      </div>
+      <p>{item.summary}</p>
+      <p className="metadata">{item.stack.join("  /  ")}</p>
+    </article>
+  );
+}
+function Intro() {
+  return (
+    <section className="container hero">
+      <div>
+        <p className="eyebrow">
+          <i /> Available for work
+        </p>
+        <h1>
+          Ismail
+          <br /> Markhi<span>.</span>
+        </h1>
+        <h2>Full-stack web developer</h2>
+        <p className="bio">
+          Based in Morocco. I build storefronts, dashboards and interactive tools with React and Laravel.
+        </p>
+        <div className="actions">
+          <Link className="primary-button" to="/#work">
+            View my work <ArrowDown size={18} />
+          </Link>
+          <External className="secondary" href="/resume.pdf">
+            Résumé <Download size={17} />
+          </External>
+        </div>
+      </div>
+      <Knot />
+    </section>
+  );
+}
+function Title({ title, link, to }) {
+  return (
+    <div className="section-title">
+      <h2>{title}</h2>
+      <Link className="text-link" to={to}>
+        {link}
+        <ArrowUpRight size={18} />
+      </Link>
+    </div>
+  );
+}
+function JobLinks() {
+  return (
+    <div className="job-list">
+      {[
+        ["Frontend developer", "Job opportunity"],
+        ["Junior full-stack developer", "Job opportunity"],
+        ["Internship / junior software engineering", "Internship"],
+        ["Freelance web development", "Freelance project"],
+      ].map(([name, topic]) => (
+        <Link key={name} to={contactUrl(topic)}>
+          {name} <ArrowUpRight size={17} />
+        </Link>
+      ))}
+    </div>
+  );
+}
+export function PortfolioHome() {
+  return (
+    <Page>
+      <Intro />
+      <section className="container section" id="work">
+        <Title title="Selected work" link={"All projects (" + projects.length + ")"} to="/projects" />
+        <div className="showcase">
+          {projects.slice(0, 4).map((item) => (
+            <Card item={item} key={item.name} />
+          ))}
+        </div>
+      </section>
+      <section className="band">
+        <div className="container section">
+          <Title title="Behind the interface" link="All skills" to="/skills" />
+          {projects
+            .slice(4, 6)
+            .concat(projects[7])
+            .map((item) => (
+              <Link key={item.name} className="systems" to={findWork(item.name)}>
+                <strong>{item.name}</strong>
+                <span>{item.type}</span>
+                <span>{item.stack.slice(0, 3).join(" / ")}</span>
+                <ArrowUpRight />
+              </Link>
+            ))}
+        </div>
+      </section>
+      <section className="container section split">
+        <div>
+          <p className="eyebrow">
+            <b /> Background
+          </p>
+          <h2>
+            From retail to code<span>.</span>
+          </h2>
+          <p className="body-copy">
+            Working in retail taught me what happens after someone clicks “order”. That’s why I build the
+            tools behind the counter as well as the storefront.
+          </p>
+          <Link className="text-link" to="/about">
+            Experience & education <ArrowRight size={17} />
+          </Link>
+        </div>
+        <JobLinks />
+      </section>
+      <EndContact />
+    </Page>
+  );
+}
+
+function ProjectList({ initialQuery }) {
   const [filter, setFilter] = useState("All");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(initialQuery);
   const list = projects.filter(
     (p) =>
       (filter === "All" || p.category === filter) &&
-      [p.name, p.summary, p.detail, p.code, ...p.stack]
+      [p.name, p.category, p.type, p.summary, p.repo, ...p.stack]
         .join(" ")
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
+  function reset() {
+    setQuery("");
+    setFilter("All");
+  }
   return (
-    <main id="main-content" tabIndex={-1} className="page">
-      <PageHead
-        shape="sheets"
-        title="Projects"
-        description="Web applications, responsive websites and practice projects. Explore the code or visit an available demo."
-      />
-      <section className="container projects-section">
-        <div className="filters">
-          <div className="filters-buttons" aria-label="Filter projects">
-            {["All", "Full-stack", "Frontend", "Practice"].map((x) => (
-              <button
-                type="button"
-                className={filter === x ? "active" : ""}
-                aria-pressed={filter === x}
-                onClick={() => setFilter(x)}
-                key={x}
-              >
-                {x}
-              </button>
-            ))}
-          </div>
-          <label className="search">
-            <Search size={18} />
-            <input
-              aria-label="Search projects"
-              placeholder="Search projects"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-            />
-          </label>
-        </div>
-        <div className="projects-grid">
-          {list.map((p) => (
-            <Project project={p} key={p.id} />
-          ))}
-        </div>
-        {!list.length && (
-          <p className="empty">
-            No matching projects.{" "}
+    <section className="container catalogue" aria-label="Project archive">
+      <div className="filters">
+        <div role="group" aria-label="Project category">
+          {["All", "Full-stack", "Frontend", "Learning apps", "Practice"].map((item) => (
             <button
+              key={item}
               type="button"
+              aria-pressed={filter === item}
               onClick={() => {
+                setFilter(item);
                 setQuery("");
-                setFilter("All");
               }}
             >
-              Reset search
+              {item}
             </button>
-          </p>
-        )}
-      </section>
+          ))}
+        </div>
+        <label>
+          <Search size={17} />
+          <input
+            aria-label="Search projects"
+            type="search"
+            placeholder="Search work or tools"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="results">
+        <span role="status">
+          {list.length} {list.length === 1 ? "project" : "projects"}
+        </span>
+        {(query || filter !== "All") && <button onClick={reset}>Reset search</button>}
+      </div>
+      <div className="projects-grid">
+        {list.map((item) => (
+          <article key={item.name}>
+            <details open={list.length === 1 || undefined}>
+              <summary>
+                <span className="counter">{String(projects.indexOf(item) + 1).padStart(2, "0")}</span>
+                <strong>{item.name}</strong>
+                <span>{item.type}</span>
+                <Plus size={22} />
+              </summary>
+              <div className="project-info">
+                {item.image && (
+                  <img
+                    src={item.image}
+                    alt={item.name + " preview"}
+                    loading="lazy"
+                    width="1280"
+                    height="840"
+                  />
+                )}
+                <div>
+                  <p>{item.summary}</p>
+                  <p>{item.detail}</p>
+                  <div className="metadata">{item.stack.join(" / ")}</div>
+                  <WorkLinks item={item} />
+                </div>
+              </div>
+            </details>
+          </article>
+        ))}
+      </div>
+      {!list.length && (
+        <p className="empty">No projects match that search. Try a technology like React or PHP.</p>
+      )}
+    </section>
+  );
+}
+const subscribe = () => () => {};
+export function PortfolioProjects() {
+  const { search } = useLocation();
+  const ready = useSyncExternalStore(
+    subscribe,
+    () => true,
+    () => false,
+  );
+  const initial = ready ? new URLSearchParams(search).get("q") || "" : "";
+  return (
+    <Page>
+      <Heading
+        title="Work"
+        kicker="Project archive"
+        description="Explore my sites, full-stack applications and experiments. Open a project for the details, code or live demo."
+      />
+      <ProjectList key={initial} initialQuery={initial} />
       <EndContact />
-    </main>
+    </Page>
+  );
+}
+export function PortfolioAbout() {
+  return (
+    <Page>
+      <Heading
+        title="About me"
+        kicker="Morocco · Open to remote work"
+        description="I’m Ismail Markhi, a full-stack developer. I like working on both sides of a product, from the screen a customer sees to the tools a team uses to manage it."
+      />
+      <div className="container background">
+        <section>
+          <h2>Experience</h2>
+          <div>
+            <article>
+              <p className="metadata">Gemeni IT · Remote</p>
+              <h3>Software development trainee</h3>
+              <p>
+                I worked in an Agile team on Angular and TypeScript components. We shared code, broke
+                screens into reusable pieces and worked on changes together.
+              </p>
+            </article>
+            <article>
+              <p className="metadata">Retail & operations</p>
+              <h3>Sales and inventory</h3>
+              <p>
+                I worked with customers, negotiated sales, handled cash and kept track of stock alongside
+                my studies. That experience informs how I design catalogs and order dashboards.
+              </p>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Education</h2>
+          <div>
+            <article>
+              <p className="metadata">2024–2026 · ISTA Hay Riad / OFPPT</p>
+              <h3>Digital Development</h3>
+              <p>Specialized Technician program in full-stack web development.</p>
+            </article>
+            <article>
+              <p className="metadata">2024</p>
+              <h3>Baccalaureate in Physical Sciences</h3>
+            </article>
+          </div>
+        </section>
+        <section>
+          <h2>Opportunities</h2>
+          <div>
+            <JobLinks />
+            <div className="actions">
+              <External className="secondary" href="/resume.pdf">
+                Résumé <Download size={17} />
+              </External>
+              <Socials />
+            </div>
+          </div>
+        </section>
+      </div>
+      <EndContact />
+    </Page>
   );
 }
 
 export function PortfolioSkills() {
   return (
-    <main id="main-content" tabIndex={-1} className="page">
-      <PageHead
-        shape="stack"
-        title="Technical skills"
-        description="The languages, frameworks and tools I work with, along with technologies I am actively developing."
+    <Page>
+      <Heading
+        title="Skills"
+        kicker="Tools & methods"
+        description="React and Laravel are my main tools. Here’s how I use them, what else I’ve worked with and what I’m learning."
       />
-      <section className="container skills-list">
-        {skillGroups.map((g) => (
-          <article key={g.title}>
+      <div className="container rows">
+        {skills.map(([name, copy, tools, work], i) => (
+          <section key={name}>
+            <span className="counter">0{i + 1}</span>
+            <h2>{name}</h2>
             <div>
-              <h2>{g.title}</h2>
-              <p>{g.description}</p>
+              <p>{copy}</p>
+              <p>{tools}</p>
+              {i < 5 && (
+                <Link className="text-link" to={findWork(work)}>
+                  Explore {work} <ArrowUpRight size={16} />
+                </Link>
+              )}
             </div>
-            <ul>
-              {g.skills.map((t) => (
-                <li key={t}>{t}</li>
-              ))}
-            </ul>
-          </article>
+          </section>
         ))}
-      </section>
+      </div>
       <EndContact />
-    </main>
+    </Page>
   );
 }
-
 export function PortfolioServices() {
   return (
-    <main id="main-content" tabIndex={-1} className="page">
-      <PageHead
-        shape="fan"
-        title="Web development services"
-        description="Practical frontend and full-stack development for small businesses, teams, and individual projects."
+    <Page>
+      <Heading
+        title="Services"
+        kicker="Freelance work"
+        description="Start with a website, add a feature to an existing app or build a tool for your team."
       />
-      <section className="container services-list">
-        {services.map((s) => (
-          <article key={s.name}>
+      <div className="container rows services">
+        {services.map(([name, copy, scope, topic, work], i) => (
+          <section key={name}>
+            <span className="counter">0{i + 1}</span>
+            <h2>{name}</h2>
             <div>
-              <h2>{s.name}</h2>
-              <p>{s.description}</p>
-              <Link to={contactUrl(s.topic)} className="plain-link">
-                Discuss your project <ArrowUpRight size={16} />
-              </Link>
+              <p>{copy}</p>
+              <p>{scope}</p>
+              <div className="links">
+                <Link to={contactUrl(topic)}>
+                  Discuss your project <ArrowUpRight size={15} />
+                </Link>
+                <Link to={findWork(work)}>
+                  See {work} <ArrowRight size={15} />
+                </Link>
+              </div>
             </div>
-            <ul>
-              {s.deliverables.map((d) => (
-                <li key={d}>{d}</li>
-              ))}
-            </ul>
-          </article>
+          </section>
         ))}
-      </section>
+      </div>
       <EndContact />
-    </main>
+    </Page>
   );
 }
-
-const serviceTopics = services.map((service) => service.topic);
-
 export function PortfolioContact() {
-  return <Contact github={GH} linkedIn={LINKEDIN} services={serviceTopics} />;
+  return <Contact github={GH} linkedIn={LINKEDIN} services={services.map((s) => s[3])} />;
 }
-
 export function PortfolioNotFound() {
   return (
-    <main id="main-content" tabIndex={-1} className="page">
-      <PageHead
-        title="Page not found"
-        description="This address does not exist. Return to the portfolio to view projects, skills and services."
-      />
-      <div className="container not-found">
+    <Page>
+      <Heading title="Page not found" kicker="Error 404" description="That address is unavailable." />
+      <div className="container section">
         <Link className="primary-button" to="/">
           Homepage <ArrowRight size={17} />
         </Link>
       </div>
-    </main>
+    </Page>
   );
 }
-
 export function PortfolioFooter() {
   return (
-    <footer className="site-footer">
-      <div className="container footer-inner">
-        <div>
-          <Link className="wordmark" to="/">
-            Ismail Markhi<span>.</span>
-          </Link>
-          <p>Web developer · Morocco</p>
-        </div>
-        <div className="footer-links">
-          <Link to="/projects">Work</Link>
-          <Link to="/skills">Skills</Link>
-          <Link to="/services">Services</Link>
-          <Link to="/contact">Contact</Link>
-          <External href={GH}>
-            GitHub <ArrowUpRight size={13} />
-          </External>
-          <External href={LINKEDIN}>
-            LinkedIn <ArrowUpRight size={13} />
-          </External>
-        </div>
-        <p className="copyright">© {new Date().getUTCFullYear()} Ismail Markhi</p>
-      </div>
+    <footer className="container footer">
+      <Brand />
+      <span>
+        <Globe2 size={15} /> Morocco · Remote
+      </span>
+      <Socials />
+      <Link className="text-link" to="/contact">
+        Contact <ArrowUpRight size={15} />
+      </Link>
     </footer>
   );
 }

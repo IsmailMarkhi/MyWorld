@@ -119,15 +119,15 @@ function Details({ github, linkedIn, ready }) {
         <svg viewBox="0 0 380 150" fill="none">
           <path
             d="M0 104 C72 159 175 53 123 52 C75 52 128 171 251 69"
-            stroke="#6e88bc"
+            stroke="#a58677"
             strokeWidth="1.5"
             strokeDasharray="5 6"
           />
           <g className="plane">
-            <path d="M208 57 356 9 260 72Z" fill="#537cff" />
-            <path d="M260 72 356 9 267 109Z" fill="#071d80" />
-            <path d="M267 109 275 79 356 9Z" fill="#9fb9ff" />
-            <path d="M275 79 356 9 319 104Z" fill="#1c47dc" />
+            <path d="M208 57 356 9 260 72Z" fill="#ff8449" />
+            <path d="M260 72 356 9 267 109Z" fill="#6d2107" />
+            <path d="M267 109 275 79 356 9Z" fill="#ffb18c" />
+            <path d="M275 79 356 9 319 104Z" fill="#f04b0c" />
           </g>
         </svg>
       </div>

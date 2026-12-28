@@ -7,8 +7,13 @@ export const PAGES = {
   },
   "/projects":{
     title:"Web Development Projects | Ismail Markhi",
-    description:"Explore Ismail Markhi’s public React and Laravel projects: FeatureShoes, OrderTrack, responsive landing pages and frontend exercises, with code and live demos.",
+    description:"Explore Ismail Markhi’s public React and Laravel projects: FeatureShoes, DayDrop, OrderTrack, interactive courses and dashboards, with source code and live demos.",
     label:"Projects"
+  },
+  "/about":{
+    title:"About Ismail Markhi | Experience & Education",
+    description:"My path from retail operations to full-stack web development, Angular and TypeScript training at Gemeni IT, and digital development at ISTA Hay Riad.",
+    label:"About"
   },
   "/skills":{
     title:"React, Laravel & Technical Skills | Ismail Markhi",

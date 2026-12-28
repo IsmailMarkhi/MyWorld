@@ -1,143 +1,169 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { RefreshCw } from "lucide-react";
 
-// A trefoil made of circular fins. Project each fin as an ellipse normal to
-// the curve tangent, drawing back to front in camera space.
-const TAU = 2 * Math.PI;
-const points = Array.from({ length: 198 }, (_, i) => {
-  const t = (i * TAU) / 198;
-  return [
+const tau = 2 * Math.PI;
+const modes = ["Globe", "Trefoil", "Torus"];
+function point(mode, u, v) {
+  if (mode === 0) return [Math.sin(u) * Math.cos(v), Math.sin(v), Math.cos(u) * Math.cos(v)];
+  if (mode === 2)
+    return [
+      (0.65 + 0.32 * Math.cos(v)) * Math.cos(u),
+      (0.65 + 0.32 * Math.cos(v)) * Math.sin(u),
+      0.32 * Math.sin(v),
+    ];
+  const center = (t) => [
     Math.sin(t) + 2 * Math.sin(2 * t),
     Math.cos(t) - 2 * Math.cos(2 * t),
     -Math.sin(3 * t),
   ];
-});
+  const c = center(u),
+    [dx, dy, dz] = center(u + 0.001).map((n, i) => n - c[i]);
+  const h = Math.atan2(dy, dx),
+    a = Math.atan2(dz, Math.hypot(dx, dy));
+  const r = 0.76 * Math.cos(v),
+    s = 0.76 * Math.sin(v);
+  return [
+    (c[0] - r * Math.sin(h) - s * Math.cos(h) * Math.sin(a)) / 3.7,
+    (c[1] + r * Math.cos(h) - s * Math.sin(h) * Math.sin(a) + 0.25) / 3.7,
+    (c[2] + s * Math.cos(a)) / 3.7,
+  ];
+}
 
-function draw(ctx, pitch, yaw) {
-  const { width, height } = ctx.canvas;
-  ctx.clearRect(0, 0, width, height);
-  const scale = Math.min(width / 7.6, height / 7.85);
-  ctx.setTransform(scale, 0, 0, scale, width / 2, height / 2 + scale * 0.26);
-  const rx = Math.cos(pitch),
-    sx = Math.sin(pitch);
-  const ry = Math.cos(yaw),
-    sy = Math.sin(yaw);
-  const camera = points.map(([x, y, z]) => {
-    const front = z * ry - x * sy;
-    return {
-      x: x * ry + z * sy,
-      y: y * rx - front * sx,
-      z: y * sx + front * rx,
-    };
-  });
-  const slices = camera.map((p, i) => {
-    const next = camera[(i + 1) % camera.length];
-    const prev = camera[(i + camera.length - 1) % camera.length];
-    const dx = next.x - prev.x,
-      dy = next.y - prev.y,
-      dz = next.z - prev.z;
-    return {
-      ...p,
-      angle: Math.atan2(dy, dx),
-      facing: Math.abs(dz) / Math.hypot(dx, dy, dz),
-    };
-  });
-  const glaze = ctx.createLinearGradient(-0.38, -0.72, 0.38, 0.72);
-  for (const [at, color] of [
-    [0, "#d7f3ff"],
-    [0.12, "#75aaff"],
-    [0.32, "#3066ff"],
-    [0.57, "#163ad4"],
-    [0.85, "#041366"],
-    [1, "#253fe6"],
-  ]) {
-    glaze.addColorStop(at, color);
+// Sample the two families of mesh lines once when the display changes.
+function mesh(mode) {
+  const paths = [];
+  const count = mode === 1 ? 88 : mode === 2 ? 44 : 14;
+  for (let dimension = 0; dimension < 2; dimension++) {
+    const lines = dimension ? (mode === 0 ? 13 : 12) : count;
+    const samples = dimension && mode === 1 ? 130 : 55;
+    for (let i = 0; i < lines; i++) {
+      const path = [];
+      for (let j = 0; j <= samples; j++) {
+        const u = dimension ? j / samples : i / lines;
+        const v = dimension ? (mode === 0 ? (i + 1) / (lines + 1) : i / lines) : j / samples;
+        path.push(point(mode, u * tau, mode === 0 ? (v - 0.5) * Math.PI : v * tau));
+      }
+      paths.push(path);
+    }
   }
-  ctx.lineWidth = 0.034;
-  for (const { x, y, z, angle, facing } of slices.sort((a, b) => a.z - b.z)) {
-    ctx.save();
-    ctx.translate(x, y);
+  return paths;
+}
+
+function paint(ctx, paths, pitch, yaw, mode) {
+  const { width: w, height: h } = ctx.canvas;
+  const scale = Math.min(w, h) * 0.453;
+  const sin = Math.sin(pitch),
+    cos = Math.cos(pitch),
+    s = Math.sin(yaw),
+    c = Math.cos(yaw);
+  ctx.clearRect(0, 0, w, h);
+  ctx.save();
+  ctx.translate(w / 2, h / 2);
+  ctx.rotate(-0.38);
+  ctx.scale(scale, scale);
+  ctx.lineWidth = ((mode === 0 ? 1.3 : 0.94) * Math.min(devicePixelRatio, 2)) / scale;
+  for (const front of [false, true]) {
+    ctx.strokeStyle = front ? "#ff6c28" : "#a8340c";
+    ctx.globalAlpha = front ? 1 : 0.54;
     ctx.beginPath();
-    ctx.ellipse(0, 0, 0.78 * facing + 0.045, 0.8, angle, 0, TAU);
-    ctx.fillStyle = "#0c218f";
-    ctx.fill();
-    ctx.strokeStyle = glaze;
+    for (const path of paths) {
+      let first = true;
+      for (const [x, y, z] of path) {
+        const xx = x * c + z * s,
+          zz = z * c - x * s;
+        const yy = y * cos - zz * sin,
+          depth = y * sin + zz * cos;
+        if (depth > 0 !== front) {
+          first = true;
+          continue;
+        }
+        if (first) ctx.moveTo(xx, yy);
+        else ctx.lineTo(xx, yy);
+        first = false;
+      }
+    }
     ctx.stroke();
-    ctx.globalAlpha = Math.min(0.68, Math.max(0, 0.18 - z * 0.32));
-    ctx.fillStyle = ctx.strokeStyle = "#020b40";
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
   }
-  ctx.resetTransform();
+  if (mode === 0) {
+    ctx.beginPath();
+    ctx.arc(0, 0, 1, 0, tau);
+    ctx.stroke();
+  }
+  ctx.restore();
 }
 
 export default function Knot() {
-  const canvas = useRef(null);
+  const [mode, setMode] = useState(0);
+  const screen = useRef(null);
   useEffect(() => {
-    const node = canvas.current;
+    const node = screen.current,
+      button = node.parentElement;
     const ctx = node.getContext("2d");
     if (!ctx) return;
+    const paths = mesh(mode);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const fine = matchMedia("(hover: hover) and (pointer: fine)");
+    const base = [0.36, 0.24, 0.92][mode];
     let frame,
-      previous,
-      pitch = -0.42,
-      yaw = 0.65,
-      targetX = 0,
-      targetY = 0;
-    const render = (now) => {
+      prev,
+      pitch = base + 0.46,
+      yaw = -1.6,
+      gx = base,
+      gy = 0.17;
+    function render(now) {
       frame = 0;
-      const ease = reduced.matches
-        ? 1
-        : 1 - Math.exp(-Math.min(50, now - previous) / 115);
-      previous = now;
-      pitch += (targetX - pitch) * ease;
-      yaw += (targetY - yaw) * ease;
-      draw(ctx, pitch, yaw);
-      if (Math.abs(targetX - pitch) + Math.abs(targetY - yaw) > 0.001) {
-        frame = requestAnimationFrame(render);
-      }
-    };
+      const factor = reduced.matches ? 1 : 1 - Math.exp(-Math.min(60, Math.max(1, now - prev)) / 220);
+      pitch += (gx - pitch) * factor;
+      yaw += (gy - yaw) * factor;
+      prev = now;
+      paint(ctx, paths, pitch, yaw, mode);
+      if (Math.abs(gx - pitch) + Math.abs(gy - yaw) > 0.002) frame = requestAnimationFrame(render);
+    }
     function aim(x = 0, y = 0) {
-      targetX = -0.16 + y * 0.64;
-      targetY = 0.25 + x * 0.85;
+      gx = base - y;
+      gy = 0.17 + 2 * x;
       if (!frame) {
-        previous = performance.now();
+        prev = performance.now();
         frame = requestAnimationFrame(render);
       }
     }
     function move(e) {
-      if (!fine.matches || reduced.matches) return;
-      const box = node.getBoundingClientRect();
-      aim(
-        (e.clientX - box.left) / box.width - 0.5,
-        (e.clientY - box.top) / box.height - 0.5,
-      );
+      if (reduced.matches || e.pointerType === "touch") return;
+      const box = button.getBoundingClientRect();
+      aim((e.clientX - box.left) / box.width - 0.5, (e.clientY - box.top) / box.height - 0.5);
     }
     function reset() {
       aim();
     }
     const observer = new ResizeObserver(() => {
-      const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      node.width = Math.round(node.clientWidth * ratio);
-      node.height = Math.round(node.clientHeight * ratio);
+      const density = Math.min(devicePixelRatio || 1, 2);
+      node.width = Math.round(node.clientWidth * density);
+      node.height = Math.round(node.clientHeight * density);
       reset();
     });
     observer.observe(node);
     reduced.addEventListener("change", reset);
-    node.addEventListener("pointermove", move);
-    node.addEventListener("pointerleave", reset);
+    button.addEventListener("pointermove", move);
+    button.addEventListener("pointerleave", reset);
     return () => {
       observer.disconnect();
       cancelAnimationFrame(frame);
       reduced.removeEventListener("change", reset);
-      node.removeEventListener("pointermove", move);
-      node.removeEventListener("pointerleave", reset);
+      button.removeEventListener("pointermove", move);
+      button.removeEventListener("pointerleave", reset);
     };
-  }, []);
+  }, [mode]);
   return (
-    <div className="sculpture" aria-hidden="true">
-      <canvas ref={canvas} />
-    </div>
+    <button
+      type="button"
+      className="machine"
+      onClick={() => setMode((n) => (n + 1) % modes.length)}
+      aria-label={"Change display. Showing " + modes[mode]}
+    >
+      <img src="/work/terminal.webp" width="1254" height="1254" alt="" fetchPriority="high" />
+      <canvas ref={screen} aria-hidden="true" />
+      <span className="swap">
+        <RefreshCw size={13} /> Change display
+      </span>
+    </button>
   );
 }
