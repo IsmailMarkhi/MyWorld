@@ -5,6 +5,7 @@ export const LINKEDIN = "https://www.linkedin.com/in/ismail-markhi-a67033317/";
 export const projects = [
   {
     name: "FeatureShoes",
+    section: "showcase",
     category: "Frontend",
     type: "Football storefront",
     repo: "fsh",
@@ -17,31 +18,8 @@ export const projects = [
       "I built the storefront around the choices a player makes before ordering. The public React demo covers browsing and cart interactions. I also explored the operational side of a store in the Laravel projects below.",
   },
   {
-    name: "DayDrop Crochet",
-    category: "Frontend",
-    type: "Interactive tools",
-    demo: "https://daydrop-wallpapers.netlify.app/crochet/",
-    image: "/work/day.jpg",
-    tone: "sand",
-    stack: ["JavaScript", "Responsive UI", "Netlify"],
-    summary: "A yarn calculator and blanket planner that turn a pattern into a shopping list.",
-    detail:
-      "The page brings blanket sizes, stripe previews and yarn estimates into one place. Makers can plan a project before choosing a pattern.",
-  },
-  {
-    name: "DayDrop Wallpapers",
-    category: "Frontend",
-    type: "Digital products",
-    demo: "https://daydrop-wallpapers.netlify.app/",
-    image: "/work/wall.jpg",
-    tone: "sky",
-    stack: ["JavaScript", "Personalization", "Netlify"],
-    summary: "A wallpaper studio for customizing desktop and phone backgrounds with a name.",
-    detail:
-      "I wanted visitors to see their own design before downloading it. They can browse collections, try a name or initials and download a sample.",
-  },
-  {
     name: "DentalCare",
+    section: "showcase",
     category: "Frontend",
     type: "Clinic website",
     repo: "Dentist",
@@ -55,6 +33,7 @@ export const projects = [
   },
   {
     name: "OrderTrack",
+    section: "systems",
     category: "Full-stack",
     type: "Order dashboard",
     repo: "ordertrack",
@@ -65,6 +44,7 @@ export const projects = [
   },
   {
     name: "Global Medical Cabinet",
+    section: "systems",
     category: "Full-stack",
     type: "In progress",
     stack: ["Laravel", "React", "Inertia.js", "MySQL"],
@@ -85,6 +65,7 @@ export const projects = [
   },
   {
     name: "Trailblazer SS",
+    section: "systems",
     category: "Full-stack",
     type: "Store operations",
     repo: "TrailblazerSS",
@@ -249,10 +230,10 @@ export const services = [
   ],
   [
     "Interactive tools",
-    "A calculator, planner or live preview that helps visitors make a decision.",
-    "Form logic · Live estimates · Mobile controls · Copy and export",
+    "Interactive lessons, quizzes and forms that guide visitors through a task.",
+    "Form logic · Progress tracking · Mobile controls · Instant feedback",
     "Interactive tool",
-    "DayDrop Crochet",
+    "WordPress course",
   ],
   [
     "API integration",

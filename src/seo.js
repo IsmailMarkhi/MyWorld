@@ -7,7 +7,7 @@ export const PAGES = {
   },
   "/projects":{
     title:"Web Development Projects | Ismail Markhi",
-    description:"Explore Ismail Markhi’s public React and Laravel projects: FeatureShoes, DayDrop, OrderTrack, interactive courses and dashboards, with source code and live demos.",
+    description:"Explore Ismail Markhi’s React and Laravel work, including responsive websites, order dashboards and interactive courses with source code and live demos.",
     label:"Projects"
   },
   "/about":{

@@ -268,17 +268,18 @@ export function PortfolioHome() {
       <section className="container section" id="work">
         <Title title="Selected work" link={"All projects (" + projects.length + ")"} to="/projects" />
         <div className="showcase">
-          {projects.slice(0, 4).map((item) => (
-            <Card item={item} key={item.name} />
-          ))}
+          {projects
+            .filter((item) => item.section === "showcase")
+            .map((item) => (
+              <Card item={item} key={item.name} />
+            ))}
         </div>
       </section>
       <section className="band">
         <div className="container section">
           <Title title="Behind the interface" link="All skills" to="/skills" />
           {projects
-            .slice(4, 6)
-            .concat(projects[7])
+            .filter((item) => item.section === "systems")
             .map((item) => (
               <Link key={item.name} className="systems" to={findWork(item.name)}>
                 <strong>{item.name}</strong>
@@ -407,7 +408,9 @@ export function PortfolioProjects() {
     () => true,
     () => false,
   );
-  const initial = ready ? new URLSearchParams(search).get("q") || "" : "";
+  const requested = ready ? new URLSearchParams(search).get("q") : null;
+  // Retired project links fall back to the archive without echoing the old title.
+  const initial = projects.find((item) => item.name === requested)?.name || "";
   return (
     <Page>
       <Heading
