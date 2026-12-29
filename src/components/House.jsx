@@ -15,6 +15,7 @@ import {
   Copy,
   MousePointer2,
 } from "lucide-react";
+import Walk from "../walk/Walk";
 import Knot from "./Knot";
 
 const rooms = [
@@ -351,6 +352,8 @@ function Commands({ visit }) {
 export default function House() {
   const [index, setIndex] = useState(null);
   const dialog = useRef(null);
+  const [walking, setWalking] = useState(false);
+  const enter = () => setWalking(true);
   const room = rooms[index];
   const command = index === -1;
   useEffect(() => {
@@ -389,7 +392,7 @@ export default function House() {
             engineering. On the roof, I play football.
           </p>
           <div className="actions">
-            <button className="primary-button" aria-haspopup="dialog" onClick={() => setIndex(0)}>
+            <button className="primary-button" aria-haspopup="dialog" onClick={enter}>
               <DoorOpen size={19} /> Enter my house
             </button>
             <Link className="secondary" to="/#services">
@@ -418,7 +421,7 @@ export default function House() {
               className="door"
               aria-label="Enter through the front door"
               aria-haspopup="dialog"
-              onClick={() => setIndex(0)}
+              onClick={enter}
             />
             {rooms.map((item, i) => (
               <button
@@ -440,6 +443,7 @@ export default function House() {
           </p>
         </div>
       </div>
+      {walking && <Walk active={index === null} onRoom={setIndex} onExit={() => setWalking(false)} />}
       <dialog
         className="house-dialog"
         ref={dialog}

@@ -1,0 +1,293 @@
+body:has(.walk-view[open]) {
+  overflow: hidden;
+}
+.walk-view {
+  --gap: clamp(14px, 3.2vmin, 36px);
+  --top: max(var(--gap), env(safe-area-inset-top));
+  --bottom: max(var(--gap), env(safe-area-inset-bottom));
+  --side: max(var(--gap), env(safe-area-inset-left), env(safe-area-inset-right));
+  --glass: rgba(24, 20, 20, 0.88);
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  max-width: none;
+  max-height: none;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  background: #17191e;
+  color: #fffaef;
+  overflow: hidden;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.walk-view::backdrop {
+  background: #151416;
+}
+.walk-view :focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+.walk-view canvas,
+.walk-view::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.walk-view canvas:active {
+  cursor: grabbing;
+}
+.walk-view::after {
+  content: "";
+  pointer-events: none;
+  background: linear-gradient(#170c154f, transparent 22%, transparent 72%, #170c154f);
+}
+.walk-hud,
+.walk-controls,
+.walk-picker,
+.walk-loading {
+  position: absolute;
+  z-index: 1;
+}
+.walk-hud,
+.walk-controls {
+  left: var(--side);
+  right: var(--side);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  pointer-events: none;
+}
+.walk-controls[hidden] {
+  display: none;
+}
+.walk-hud {
+  top: var(--top);
+}
+.walk-view button,
+.walk-stick {
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.walk-view button,
+.walk-location,
+.walk-tip,
+.walk-plan,
+.walk-picker {
+  background: var(--glass);
+  border: 1px solid #ffffff40;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px #1c10102b;
+}
+.walk-view button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 46px;
+  padding: 0 17px;
+  font-size: 15px;
+  font-weight: 650;
+  border-radius: 28px;
+}
+.walk-view button:hover,
+.walk-view button[aria-expanded="true"] {
+  background: #fff3de;
+  color: #271c16;
+}
+.walk-location {
+  margin-right: auto;
+  display: grid;
+  gap: 2px;
+  padding: 10px 17px;
+}
+.walk-location strong {
+  font-size: 18px;
+  letter-spacing: -0.03em;
+}
+.walk-location small,
+.walk-picker small {
+  font: 500 10px var(--mono);
+  color: #ffc088;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.walk-view .walk-exit {
+  width: 46px;
+  padding: 0;
+}
+.walk-controls {
+  bottom: var(--bottom);
+  justify-content: center;
+  min-height: 80px;
+}
+.walk-stick,
+.walk-plan {
+  position: absolute;
+  bottom: 0;
+}
+.walk-stick {
+  left: 0;
+  display: grid;
+  place-items: center;
+  background: #19151766;
+  border: 2px solid #fffbebbe;
+  border-radius: 50%;
+  touch-action: none;
+  width: 110px;
+  height: 110px;
+  cursor: move;
+}
+.walk-stick span {
+  display: grid;
+  place-items: center;
+  color: #211816;
+  background: #fff3e3;
+  border-radius: 50%;
+  width: 41%;
+  height: 41%;
+  box-shadow: 0 2px 14px #21191955;
+  pointer-events: none;
+}
+.walk-plan {
+  right: 0;
+  width: 139px;
+}
+.walk-view .walk-action {
+  background: #ff712d;
+  color: #170f07;
+  min-height: 52px;
+  font-size: 17px;
+  padding-inline: 22px;
+}
+.walk-action kbd {
+  font: 500 13px var(--mono);
+  border: 1px solid currentColor;
+  padding: 2px 6px;
+  border-radius: 5px;
+}
+.walk-tip {
+  text-align: center;
+  display: grid;
+  gap: 5px;
+  padding: 12px 20px;
+  font-size: 14px;
+}
+.walk-tip span {
+  color: #eadbcd;
+}
+.walk-touch {
+  display: none;
+}
+.walk-picker,
+.walk-loading {
+  top: calc(var(--top) + 74px);
+  max-height: calc(100% - var(--top) - 74px - var(--bottom));
+  width: min(386px, 100% - 2 * var(--side));
+  right: var(--side);
+  padding: 22px;
+  background: #1b1817f7;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.walk-loading {
+  top: 45%;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+.walk-picker h2 {
+  letter-spacing: -0.04em;
+  font-size: 26px;
+}
+.walk-picker p {
+  margin: 8px 0 16px;
+  color: #ebdbce;
+  line-height: 1.45;
+  font-size: 15px;
+}
+.walk-picker button {
+  width: 100%;
+  justify-content: flex-start;
+  border-radius: 10px;
+  margin-top: 6px;
+  padding: 0 12px;
+}
+.walk-picker small {
+  margin-left: auto;
+  color: inherit;
+  letter-spacing: 0;
+}
+@media (pointer: coarse), (any-pointer: coarse) {
+  .walk-keys,
+  .walk-action kbd {
+    display: none;
+  }
+  .walk-touch {
+    display: block;
+  }
+}
+@media (max-width: 680px), (max-height: 480px) {
+  .walk-location {
+    padding: 9px 12px;
+  }
+  .walk-location strong {
+    font-size: 16px;
+  }
+  .walk-view .walk-map {
+    padding: 0 13px;
+  }
+  .walk-hud {
+    gap: 7px;
+  }
+  .walk-stick {
+    width: 100px;
+    height: 100px;
+  }
+  .walk-plan {
+    width: 98px;
+  }
+  .walk-tip {
+    padding: 9px 11px;
+    font-size: 13px;
+    gap: 2px;
+  }
+  .walk-picker {
+    padding: 15px;
+    top: calc(var(--top) + 64px);
+    max-height: calc(100% - var(--top) - 64px - var(--bottom));
+  }
+  .walk-view .walk-action {
+    min-height: 46px;
+    padding-inline: 16px;
+    font-size: 15px;
+  }
+}
+@media (max-width: 565px) {
+  .walk-controls {
+    align-items: flex-end;
+    min-height: 100px;
+  }
+  .walk-action,
+  .walk-tip {
+    position: absolute;
+    bottom: 116px;
+  }
+  .walk-plan {
+    bottom: 10px;
+  }
+}
+@media (max-height: 460px) {
+  .walk-tip strong {
+    display: none;
+  }
+  .walk-controls {
+    min-height: 46px;
+  }
+}
