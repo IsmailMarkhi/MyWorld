@@ -4,8 +4,6 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  Download,
-  Github,
   Linkedin,
   Mail,
 } from "lucide-react";
@@ -75,7 +73,7 @@ function CopyFeedback({ feedback, label }) {
   );
 }
 
-function Details({ github, linkedIn, ready }) {
+function Details({ linkedIn, ready }) {
   const { copy, feedback } = useCopy();
   return (
     <div className="contact-details">
@@ -86,7 +84,7 @@ function Details({ github, linkedIn, ready }) {
         Let’s talk<span>.</span>
       </h1>
       <p className="contact-lead">
-        Hiring a developer or planning a website? Tell me what you have in mind.
+        Hiring a developer, launching a product or planning a collaboration? Tell me what you have in mind.
       </p>
       <div className="address-row">
         <a href={"mailto:" + ADDRESS}>
@@ -105,14 +103,8 @@ function Details({ github, linkedIn, ready }) {
       </div>
       <CopyFeedback feedback={feedback} label="Email address to copy" />
       <div className="profile-links">
-        <a href="/resume.pdf" target="_blank" rel="noopener noreferrer">
-          <Download size={15} /> Résumé
-        </a>
         <a href={linkedIn} target="_blank" rel="noopener noreferrer">
           <Linkedin size={15} /> LinkedIn
-        </a>
-        <a href={github} target="_blank" rel="noopener noreferrer">
-          <Github size={15} /> GitHub
         </a>
       </div>
       <div className="airmail" aria-hidden="true">
@@ -135,7 +127,7 @@ function Details({ github, linkedIn, ready }) {
   );
 }
 
-export default function Contact({ github, linkedIn, services }) {
+export default function Contact({ linkedIn, services }) {
   const { search } = useLocation();
   const ready = useSyncExternalStore(subscribe, client, server);
   const choices = [...topics, ...services, "Collaboration", "Other"];
@@ -219,7 +211,7 @@ export default function Contact({ github, linkedIn, services }) {
   return (
     <main id="main-content" tabIndex={-1} className="page">
       <section className="container contact-layout">
-        <Details github={github} linkedIn={linkedIn} ready={ready} />
+        <Details linkedIn={linkedIn} ready={ready} />
         <form
           onSubmit={submit}
           onChange={change}
@@ -277,6 +269,10 @@ export default function Contact({ github, linkedIn, services }) {
             <p id="message-help">
               {hiring
                 ? "Include the role, team, location and next steps."
+                : topic === "Product launch" ? "What are you selling, who is it for and when do you plan to launch?"
+                : topic === "Content and marketing" ? "What should a viewer learn or do after watching?"
+                : topic === "Football collaboration" ? "Tell me about the team, location or video idea."
+                : topic === "Automation discussion" ? "Which manual step takes the most time? Please leave out private data."
                 : "What do you need, and when would you like to start?"}
             </p>
             <textarea

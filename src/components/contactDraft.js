@@ -1,5 +1,5 @@
 export const ADDRESS = "ismailmarkhi17@gmail.com";
-export const topics = ["Job opportunity", "Internship", "Freelance project"];
+export const topics = ["Job opportunity", "Internship", "Freelance inquiry", "Automation discussion", "Football collaboration"];
 
 export function validate(fields, allowed) {
   const errors = {};
@@ -13,7 +13,7 @@ export function validate(fields, allowed) {
     errors.email = "Use an email like name@company.com.";
   if (!allowed.includes(fields.topic)) errors.topic = "Choose a topic.";
   if (!fields.message.trim())
-    errors.message = "Tell me about the role or project.";
+    errors.message = "Tell me about the role or service you need.";
   return errors;
 }
 

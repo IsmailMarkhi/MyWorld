@@ -94,10 +94,7 @@ main:focus {
 .nav-row,
 .footer,
 .section-title,
-.card-title,
-.end,
-.filters,
-.results {
+.end {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -175,21 +172,10 @@ nav a.active:before {
 .mobile-contact {
   display: none;
 }
-.hero {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 2%;
-  padding: clamp(42px, 4.4vw, 70px) 0 clamp(48px, 5vw, 84px);
-}
-.hero > div {
-  z-index: 1;
-}
 .eyebrow,
 .counter,
 .metadata,
 .footer span,
-.results,
 .swap {
   font: 500 12px/1.5 var(--mono);
   letter-spacing: 0.045em;
@@ -214,24 +200,10 @@ nav a.active:before {
   width: 9px;
   background: var(--accent);
 }
-.hero h1 {
-  font-size: clamp(88px, 10.55vw, 152px);
-  letter-spacing: -0.037em;
-  font-weight: 690;
-  line-height: 0.9;
-  margin: 27px 0 29px -0.045em;
-}
 h1 span,
 h2 span {
   color: var(--accent);
 }
-.hero h2 {
-  font-size: clamp(24px, 2.45vw, 37px);
-  letter-spacing: -0.02em;
-  font-weight: 570;
-  line-height: 1.15;
-}
-.bio,
 .body-copy,
 .heading > p:last-child,
 .rows p,
@@ -241,10 +213,6 @@ h2 span {
   color: var(--muted);
   letter-spacing: 0.002em;
   max-width: 46ch;
-}
-.bio {
-  margin-top: 14px;
-  max-width: 43ch;
 }
 .actions {
   gap: 14px;
@@ -307,10 +275,9 @@ h2 span {
 .end {
   padding-block: clamp(45px, 5vw, 74px);
 }
-.section:not(.split),
+.section,
 .end,
 .footer,
-.catalogue,
 .rows section,
 .background section {
   border-top: 1px solid var(--line);
@@ -334,100 +301,225 @@ h2 span {
   text-underline-offset: 5px;
   text-decoration-color: #a7a59f;
 }
-.showcase {
+#services:focus {
+  outline: none;
+}
+#services:focus-visible {
+  border-top-color: var(--link);
+}
+.services section:focus {
+  outline: none;
+  border-top-color: var(--accent);
+}
+.services section:focus-visible h2 {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 5px;
+}
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+.service-card {
+  border: 1px solid #d3d1c8;
+  border-radius: 14px;
+  background: #f2f1eb;
+  padding: clamp(17px, 2.15vw, 30px);
+  display: flex;
+  flex-direction: column;
+}
+.service-number {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.service-number svg {
+  color: var(--link);
+}
+.service-card > svg {
+  align-self: center;
+  width: clamp(135px, 15vw, 200px);
+  margin: 10px auto 28px;
+  filter: drop-shadow(0 10px 6px #18161210);
+}
+.service-card h3 {
+  font-size: clamp(22px, 2.2vw, 32px);
+}
+.service-card p {
+  font-size: 17px;
+  line-height: 1.5;
+  color: var(--muted);
+  margin-top: 12px;
+}
+.service-card:is(:hover, :focus-visible) {
+  border-color: var(--accent);
+  background: #fff9f0;
+}
+.capabilities {
+  padding-left: 5%;
+}
+.section .capabilities h2 {
+  font-size: clamp(24px, 2vw, 31px);
+  margin-top: 0;
+}
+.capabilities ul {
+  list-style: none;
+  margin: 20px 0 8px;
+  padding: 0;
+}
+.capabilities li {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+  padding-block: 12px;
+  font-weight: 515;
+  font-size: clamp(18px, 1.5vw, 23px);
+  border-top: 1px solid var(--line);
+}
+.outlook {
+  background: #1c1b19;
+  color: var(--paper);
+  --link: #ff9965;
+  overflow: hidden;
+}
+.outlook > .container {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 55px 26px;
+  gap: 12px;
+  align-items: center;
+  padding-block: clamp(52px, 6vw, 98px);
 }
-.shot {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1.52;
-  overflow: hidden;
-  border-radius: 14px;
-  background: var(--tint);
-  perspective: 980px;
+.outlook :is(h1, h2) {
+  font-size: clamp(46px, 6.1vw, 84px);
+  letter-spacing: -0.04em;
+  line-height: 1.01;
+  font-weight: 625;
+  margin-top: 24px;
 }
-.shot img {
-  width: 82%;
-  border-radius: 6px;
-  box-shadow:
-    0 18px 34px #1e1b2230,
-    0 2px 5px #1e1b2212;
-  transform: rotateX(5deg);
+.outlook .eyebrow {
+  color: #e2dfd9;
 }
-.lilac {
-  --tint: #d6d4e9;
+.outlook .body-copy {
+  color: #d5d1c9;
+  max-width: 40ch;
+  font-size: clamp(17px, 1.52vw, 22px);
 }
-.sand {
-  --tint: #e7dac3;
+.outlook .text-link:hover {
+  color: var(--link);
 }
-.sage {
-  --tint: #bed3c8;
+.horizon {
+  width: 100%;
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
-.sky {
-  --tint: #c7dfee;
+@media (prefers-reduced-motion: no-preference) {
+  .service-card,
+  .service-card > svg,
+  .service-number svg {
+    transition:
+      transform 0.32s ease,
+      background 0.25s,
+      border-color 0.25s;
+  }
+  .service-card:is(:hover, :focus-visible) > svg {
+    transform: perspective(380px) translateY(-5px) rotateY(-12deg) scale(1.04);
+  }
+  .service-card:is(:hover, :focus-visible) .service-number svg {
+    transform: translate(3px, -3px);
+  }
+  .horizon {
+    animation: sunrise 0.9s ease-out;
+  }
+  @keyframes sunrise {
+    from {
+      transform: translateY(20px);
+      opacity: 0.65;
+    }
+  }
 }
-.card-title {
-  margin-top: 15px;
+@media (max-width: 850px) {
+  .service-grid {
+    gap: 12px;
+  }
+  .service-card p {
+    font-size: 16px;
+  }
 }
-.card-title a:has(svg) {
-  width: 44px;
-  min-height: 44px;
-  display: grid;
-  place-items: center;
-  border: 1px solid var(--line);
-  border-radius: 50%;
+@media (max-width: 750px) {
+  .service-grid,
+  .outlook > .container {
+    grid-template-columns: 1fr;
+  }
+  .outlook > .container {
+    padding-bottom: 32px;
+  }
+  .outlook :is(h1, h2) {
+    font-size: clamp(40px, 11.45vw, 68px);
+  }
+  .horizon {
+    max-width: 490px;
+    margin: auto;
+  }
+  .capabilities {
+    padding-left: 0;
+  }
+  .service-card {
+    display: grid;
+    grid-template-columns: 1fr 105px;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 8px;
+  }
+  .service-card > svg {
+    grid-area: 2/2/4/3;
+    width: 100%;
+    margin: 0;
+  }
+  .service-card h3 {
+    margin-top: 15px;
+  }
+  .service-card p {
+    margin: 8px 0 0;
+    grid-column: 1;
+  }
+  .service-number {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 420px) {
+  .service-card {
+    grid-template-columns: 1fr 74px;
+  }
+  .service-card > svg {
+    grid-area: 1/2/3/3;
+    align-self: end;
+  }
+  .service-number {
+    grid-column: 1;
+    justify-content: start;
+    gap: 10px;
+  }
+  .service-card h3 {
+    margin-top: 9px;
+  }
+  .service-card p {
+    grid-column: 1/-1;
+  }
 }
 h3,
-.systems strong,
 .job-list a,
-.rows h2,
-summary strong {
+.rows h2 {
   font-size: clamp(23px, 2.15vw, 34px);
   line-height: 1.15;
   font-weight: 585;
   letter-spacing: -0.017em;
 }
-.project p:not(.metadata),
-.project-info p {
-  color: var(--muted);
-  line-height: 1.55;
-  font-size: 17px;
-  max-width: 50ch;
-  margin: 7px 0 15px;
-}
 .metadata,
-.counter,
-.results {
+.counter {
   color: var(--muted);
 }
 .metadata {
   font-size: 12px;
   letter-spacing: 0.025em;
-}
-.band {
-  background: #22221f;
-  color: #f8f7f2;
-  margin-top: 22px;
-}
-.band .section {
-  border: 0;
-}
-.systems {
-  display: grid;
-  grid-template-columns: 1.35fr 0.75fr 1fr auto;
-  align-items: center;
-  gap: 20px;
-  border-top: 1px solid #51514b;
-  padding-block: 27px;
-}
-.systems span {
-  font: 500 13px/1.6 var(--mono);
-  color: #ccccc4;
-}
-.systems svg {
-  color: #ff713a;
 }
 .split,
 .background section {
@@ -470,7 +562,7 @@ summary strong {
   padding-block: clamp(46px, 6vw, 95px);
 }
 .heading h1 {
-  font-size: clamp(68px, 9vw, 130px);
+  font-size: clamp(44px, 9vw, 130px);
   letter-spacing: -0.032em;
   line-height: 1.01;
   margin: 16px 0 20px -0.035em;
@@ -479,86 +571,6 @@ summary strong {
 .heading > p:last-child {
   max-width: 58ch;
 }
-.filters {
-  padding: 23px 0;
-  flex-wrap: wrap;
-}
-.filters > div {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.filters button,
-.filters label {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 10px 18px;
-  border: 1px solid #aaa9a3;
-  border-radius: 25px;
-  font-size: 14px;
-  gap: 12px;
-}
-.filters button[aria-pressed="true"] {
-  background: var(--ink);
-  color: white;
-  border-color: var(--ink);
-}
-.filters input {
-  border: 0;
-  background: transparent;
-  font-size: 16px;
-  outline: none;
-  width: 185px;
-}
-.filters label:focus-within {
-  outline: 2px solid var(--link);
-  outline-offset: 3px;
-}
-.results {
-  min-height: 54px;
-}
-.results button {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-  min-height: 44px;
-}
-.catalogue {
-  padding-bottom: 56px;
-}
-details {
-  border-top: 1px solid var(--line);
-}
-summary {
-  display: grid;
-  grid-template-columns: 6% 1fr 22% 26px;
-  align-items: center;
-  gap: 14px;
-  cursor: pointer;
-  padding-block: 25px;
-  list-style: none;
-}
-summary::-webkit-details-marker {
-  display: none;
-}
-summary > span:nth-child(3) {
-  color: var(--muted);
-}
-details[open] summary svg {
-  transform: rotate(45deg);
-}
-.project-info {
-  display: flex;
-  align-items: center;
-  gap: 5%;
-  padding: 4px 0 36px calc(6% + 14px);
-}
-.project-info img {
-  width: 46%;
-  border-radius: 8px;
-  border: 1px solid var(--line);
-}
-.project-info .links,
 .rows .links,
 .rows .text-link {
   margin-top: 20px;
@@ -599,26 +611,12 @@ details[open] summary svg {
   border-radius: 8px;
 }
 @media (hover: hover) {
-  :is(
-    nav a,
-    .links a,
-    .plain-link,
-    .profile-links a,
-    .job-list a,
-    .card-title a,
-    .text-link,
-    summary,
-    .swap
-  ):hover {
+  :is(nav a, .links a, .plain-link, .profile-links a, .job-list a, .text-link, .swap):hover {
     color: var(--link);
-  }
-  .band a:hover {
-    color: #ff955d;
   }
   .secondary:hover,
   .nav-talk:hover,
-  .primary-button:hover,
-  .card-title a:has(svg):hover {
+  .primary-button:hover {
     background: var(--accent);
     color: #191815;
     border-color: var(--accent);
@@ -630,30 +628,18 @@ details[open] summary svg {
   }
   .primary-button,
   .nav-talk,
-  .secondary,
-  .card-title a {
+  .secondary {
     transition:
       background 0.2s,
       color 0.2s,
       border 0.2s;
   }
-  .shot img,
-  .swap svg,
-  .systems svg,
-  summary svg {
+  .swap svg {
     transition: transform 0.4s;
-  }
-  .shot:hover img,
-  .shot:focus-visible img {
-    transform: rotateX(0) scale(1.055);
   }
   .machine:hover .swap svg {
     transform: rotate(130deg);
   }
-  .systems:hover svg {
-    transform: translate(3px, -3px);
-  }
-  .hero > div,
   .heading {
     animation: arrive-text 0.48s ease-out;
   }
@@ -670,23 +656,11 @@ details[open] summary svg {
   .section-title {
     align-items: center;
   }
-  .hero h1 {
-    font-size: 11vw;
-  }
-  .bio {
-    max-width: 38ch;
-  }
   .end {
     flex-wrap: wrap;
   }
   .end .actions {
     margin-top: 0;
-  }
-  .systems {
-    grid-template-columns: 1.3fr 1fr auto;
-  }
-  .systems span:nth-child(2) {
-    display: none;
   }
   .split {
     gap: 25px;
@@ -744,38 +718,18 @@ details[open] summary svg {
   .footer span {
     display: none;
   }
-  .project-info {
-    padding-left: 0;
-  }
-  .project-info img {
-    width: 44%;
-  }
 }
 @media (max-width: 700px) {
   .container {
     width: calc(100% - 40px);
   }
-  .hero,
   .split,
-  .background section,
-  .showcase {
+  .background section {
     grid-template-columns: 1fr;
     gap: 34px;
   }
-  .hero {
-    padding-block: 38px 46px;
-  }
-  .hero h1 {
-    font-size: clamp(76px, 22.5vw, 117px);
-    margin: 20px 0 21px -0.04em;
-  }
-  .hero h2 {
-    font-size: clamp(24px, 6.5vw, 32px);
-  }
-  .hero .bio {
-    margin-top: 10px;
-    font-size: 16px;
-    max-width: 39ch;
+  .heading h1 {
+    font-size: clamp(41px, 12vw, 78px);
   }
   .actions {
     margin-top: 22px;
@@ -816,54 +770,8 @@ details[open] summary svg {
   .rows section > div {
     grid-column: 2;
   }
-  .systems {
-    grid-template-columns: 1fr auto;
-    gap: 10px;
-    padding-block: 22px;
-  }
-  .systems span:last-of-type {
-    grid-column: 1;
-  }
-  .systems svg {
-    grid-row: 1/3;
-    grid-column: 2;
-  }
   .footer .profile-links {
     gap: 12px;
-  }
-  .filters {
-    gap: 15px;
-    padding-bottom: 5px;
-  }
-  .filters button {
-    padding: 9px 14px;
-  }
-  .filters label,
-  .filters input {
-    width: 100%;
-    min-width: 0;
-  }
-  summary {
-    grid-template-columns: 24px 1fr 24px;
-    gap: 8px;
-    padding-block: 19px;
-  }
-  summary span:nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-    font-size: 14px;
-  }
-  summary svg {
-    grid-column: 3;
-    grid-row: 1/3;
-  }
-  .project-info {
-    display: block;
-    padding: 0 0 25px;
-  }
-  .project-info img {
-    width: 100%;
-    margin-bottom: 20px;
   }
 }
 @media (max-width: 415px) {

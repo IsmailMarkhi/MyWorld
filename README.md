@@ -1,27 +1,24 @@
-# Ismail Markhi — Portfolio
+# Ismail Markhi
 
-Personal portfolio of Ismail Markhi, a React and Laravel web developer in Morocco.
+A service-led website built with React Router and Vite. The home page introduces Ismail’s work, background and vision. Dedicated pages cover services, capabilities, experience, vision and contact.
 
-## Website
+## Local checks
 
-- [Home](https://ismailmarkhi.dev/)
-- [Projects](https://ismailmarkhi.dev/projects): real public repositories and available demos.
-- [Skills](https://ismailmarkhi.dev/skills): core technologies and ongoing learning.
-- [Services](https://ismailmarkhi.dev/services): web development services.
-- [Contact](https://ismailmarkhi.dev/contact): direct contact and a local email-draft form.
-
-The portfolio uses React Router and Vite. During production builds, React is rendered to static HTML for every public route, and the client hydrates that markup. Search engines and social crawlers can read the content and route-specific metadata without JavaScript. The generated 404 page is non-indexable. No payment or customer database integration is included.
-
-## Local development
-
-```bash
+```sh
 npm ci
-npm run dev
 npm run build
+npm run lint
 npm run test:seo
+node --test scripts/*.test.mjs
 npm run preview
 ```
 
-The build outputs `dist/index.html`, `dist/projects.html`, `dist/skills.html`, `dist/services.html`, `dist/contact.html`, and `dist/404.html`. Vercel clean URLs serve each independently. Sitemap and robots are in `public/`. Metadata is centralized in `src/seo.js`; the prerender script is `scripts/prerender.mjs`.
+Use the full build command for deployment. It prerenders the public pages with route-specific metadata and excludes the legacy résumé and gallery images from dist. Vercel clean URLs serve the pages and redirect former project links to Services.
 
-The FeatureShoes preview is a screenshot of the project's actual public catalog, not a mockup.
+Service descriptions and contact topics live in `src/pages/work.js`. The contact form validates and prepares drafts locally. Webmail links include only the public recipient and topic. No forms backend or payment service is required.
+
+## Interactive house
+
+The home page uses a compressed original illustration and five keyboard-accessible entry points. The rooms load their interactive content when opened. The desk uses a Canvas wireframe. The lab builds prompt templates locally, the studio has a three-part storyboard, the shop has a temporary checklist, and the roof has a football tactics board. The terminal shortcut opens a local command menu and defensive coding exercise. It never runs shell commands.
+
+The main components are in `src/components/House.jsx` and `src/components/house.css`. If the illustration changes, review the five pointer positions and the front door at phone and desktop sizes. Keep the standalone preview and sales playbook outside the production build.

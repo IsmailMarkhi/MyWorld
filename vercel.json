@@ -2,6 +2,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
+    { "source": "/projects/:path*", "destination": "/services", "permanent": true },
+    { "source": "/projects.html", "destination": "/services", "permanent": true },
     {
       "source": "/(.*)",
       "has": [{ "type": "host", "value": "www.ismailmarkhi.dev" }],

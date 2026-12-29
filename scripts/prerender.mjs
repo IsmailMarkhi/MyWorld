@@ -14,3 +14,8 @@ for(const path of routes){
   console.log("Prerendered",path,"→",file);
 }
 await rm(resolve(".ssr"),{recursive:true,force:true});
+
+// Keep the old résumé and portfolio screenshots out of the public deployment.
+for (const asset of ["resume.pdf", "work/featureshoes.jpg", "work/wor.jpg", "work/dental.jpg"]) {
+  await rm(resolve("dist", asset), { force: true });
+}

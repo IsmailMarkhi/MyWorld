@@ -1,14 +1,14 @@
 export const SITE = "https://ismailmarkhi.dev";
 export const PAGES = {
   "/": {
-    title:"Ismail Markhi | React & Laravel Web Developer in Morocco",
-    description:"Ismail Markhi is a web developer in Morocco working with React, Laravel, PHP and MySQL. Explore selected projects, skills, freelance services and contact details.",
+    title:"Ismail Markhi | Full-Stack Developer & Creator in Morocco",
+    description:"Explore Ismail Markhi’s interactive Moroccan home. Discover his full-stack development, digital product launches, content creation, AI studies and football.",
     label:"Home"
   },
-  "/projects":{
-    title:"Web Development Projects | Ismail Markhi",
-    description:"Explore Ismail Markhi’s React and Laravel work, including responsive websites, order dashboards and interactive courses with source code and live demos.",
-    label:"Projects"
+  "/vision":{
+    title:"My Vision for Small Teams | Ismail Markhi",
+    description:"How Ismail Markhi wants to help small teams in Morocco manage daily work through accessible interfaces, connected software and thoughtful automation.",
+    label:"My vision"
   },
   "/about":{
     title:"About Ismail Markhi | Experience & Education",
@@ -17,12 +17,12 @@ export const PAGES = {
   },
   "/skills":{
     title:"React, Laravel & Technical Skills | Ismail Markhi",
-    description:"Explore Ismail Markhi’s frontend, backend and development toolkit: React, JavaScript, PHP, Laravel, MySQL, Git and technical SEO, plus ongoing learning.",
-    label:"Skills"
+    description:"Explore Ismail Markhi’s frontend, backend and development toolkit including React, JavaScript, PHP, Laravel, MySQL, Git and technical SEO, plus ongoing learning.",
+    label:"What I can do"
   },
   "/services":{
     title:"Freelance Web Developer in Morocco | Ismail Markhi",
-    description:"Web development services in Morocco and remotely: responsive business websites, React interfaces, Laravel web applications, dashboards and website improvements.",
+    description:"Work with Ismail Markhi on digital product launches, short-form content, dropshipping catalogs, mobile websites and React or Laravel dashboards.",
     label:"Services"
   },
   "/contact":{
@@ -38,7 +38,7 @@ export function getSeo(pathname){
   const page=PAGES[path]||fallback;
   const url=SITE+(PAGES[path]?path:"/404");
   const image=SITE+"/social-card.jpg";
-  const person={"@type":"Person","@id":SITE+"/#person",name:"Ismail Markhi",url:SITE+"/",jobTitle:"Web Developer",sameAs:["https://github.com/IsmailMarkhi","https://www.linkedin.com/in/ismail-markhi-a67033317/"],knowsAbout:["React","Laravel","JavaScript","PHP","MySQL","Web development"]};
+  const person={"@type":"Person","@id":SITE+"/#person",name:"Ismail Markhi",url:SITE+"/",jobTitle:"Web Developer",sameAs:["https://www.linkedin.com/in/ismail-markhi-a67033317/"],knowsAbout:["React","Laravel","JavaScript","PHP","MySQL","Web development"]};
   const website={"@type":"WebSite","@id":SITE+"/#website",url:SITE+"/",name:"Ismail Markhi",publisher:{"@id":person["@id"]},inLanguage:"en"};
   const webpage={"@type":path==="/"?"ProfilePage":"WebPage","@id":url+"#page",url,name:page.title,description:page.description,isPartOf:{"@id":website["@id"]},about:{"@id":person["@id"]},inLanguage:"en",primaryImageOfPage:{"@type":"ImageObject",url:image,width:1200,height:630}};
   if(path==="/")webpage.mainEntity={"@id":person["@id"]};
