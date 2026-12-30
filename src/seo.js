@@ -1,8 +1,11 @@
 export const SITE = "https://ismailmarkhi.dev";
+const german=path=>["/de","/kontakt"].includes(path);
 export const PAGES = {
+  "/de":{title:"Ismail Markhi | Full-Stack-Entwicklung und digitale Produkte",description:"Full-Stack-Entwickler aus Marokko. Entdecke meine Arbeit mit React und Laravel, teste das KI-Beispiel und plane einen Produktstart.",label:"Startseite"},
+  "/kontakt":{title:"Kontakt | Ismail Markhi",description:"Kontakt für Stellenangebote, digitale Produkte, Webanwendungen und KI-Prototypen mit Ismail Markhi.",label:"Kontakt"},
   "/": {
-    title:"Ismail Markhi | Full-Stack Developer & Creator in Morocco",
-    description:"Explore Ismail Markhi’s interactive Moroccan home. Discover his full-stack development, digital product launches, content creation, AI studies and football.",
+    title:"Ismail Markhi | Full-Stack Developer, AI & Digital Products",
+    description:"Explore Ismail Markhi’s React and Laravel skills, try a bilingual AI classifier and download a digital product checklist. Based in Morocco and open to remote work.",
     label:"Home"
   },
   "/vision":{
@@ -40,10 +43,11 @@ export function getSeo(pathname){
   const image=SITE+"/social-card.jpg";
   const person={"@type":"Person","@id":SITE+"/#person",name:"Ismail Markhi",url:SITE+"/",jobTitle:"Web Developer",sameAs:["https://www.linkedin.com/in/ismail-markhi-a67033317/"],knowsAbout:["React","Laravel","JavaScript","PHP","MySQL","Web development"]};
   const website={"@type":"WebSite","@id":SITE+"/#website",url:SITE+"/",name:"Ismail Markhi",publisher:{"@id":person["@id"]},inLanguage:"en"};
-  const webpage={"@type":path==="/"?"ProfilePage":"WebPage","@id":url+"#page",url,name:page.title,description:page.description,isPartOf:{"@id":website["@id"]},about:{"@id":person["@id"]},inLanguage:"en",primaryImageOfPage:{"@type":"ImageObject",url:image,width:1200,height:630}};
-  if(path==="/")webpage.mainEntity={"@id":person["@id"]};
+  const webpage={"@type":(path==="/"||path==="/de")?"ProfilePage":"WebPage","@id":url+"#page",url,name:page.title,description:page.description,isPartOf:{"@id":website["@id"]},about:{"@id":person["@id"]},inLanguage:"en",primaryImageOfPage:{"@type":"ImageObject",url:image,width:1200,height:630}};
+  webpage.inLanguage=german(path)?"de":"en";
+  if(path==="/"||path==="/de")webpage.mainEntity={"@id":person["@id"]};
   const graph=[person,website,webpage];
-  if(path!=="/"&&!page.noindex)graph.push({"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"Home",item:SITE+"/"},{"@type":"ListItem",position:2,name:page.label,item:url}]});
+  if(path!=="/"&&path!=="/de"&&!page.noindex)graph.push({"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:german(path)?"Startseite":"Home",item:SITE+(german(path)?"/de":"/")},{"@type":"ListItem",position:2,name:page.label,item:url}]});
   const schema=page.noindex?null:{"@context":"https://schema.org","@graph":graph};
   return {...page,url,image,robots:page.noindex?"noindex, follow":"index, follow, max-image-preview:large",schema};
 }
@@ -73,6 +77,7 @@ export function seoHead(path){
 }
 export function applySeo(path){
   const p=getSeo(path);
+  document.documentElement.lang=german(path)?"de":"en";
   document.title=p.title;
   const meta=(id,attr,key,val)=>{
     let el=document.getElementById(id);

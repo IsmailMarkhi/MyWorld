@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { Routes, Route, Navigate, useLocation } from "react-router-dom";
 import {
+  GermanHome,
   PortfolioNav,
   PortfolioFooter,
   PortfolioHome,
@@ -37,14 +38,17 @@ function PageLifecycle() {
 }
 
 export default function App() {
+  const de = ["/de", "/kontakt"].includes(useLocation().pathname);
   return (
     <>
       <PageLifecycle />
       <a href="#main-content" className="skip-link">
-        Skip to main content
+        {de ? "Zum Hauptinhalt" : "Skip to main content"}
       </a>
       <PortfolioNav />
       <Routes>
+        <Route path="/de" element={<GermanHome />} />
+        <Route path="/kontakt" element={<PortfolioContact key="de" de />} />
         <Route path="/" element={<PortfolioHome />} />
         <Route path="/vision" element={<PortfolioVision />} />
         <Route path="/projects/*" element={<Navigate to="/services" replace />} />

@@ -378,22 +378,15 @@ export default function House() {
     <section className="house-stage">
       <div className="container entrance">
         <div className="welcome">
-          <p className="eyebrow">
-            <i />
-            Morocco · Available for work
-          </p>
-          <h1>
-            Ismail <br />
-            Markhi<span>.</span>
-          </h1>
-          <p className="role-line">Full-stack developer & creator</p>
+          <p className="eyebrow">Interactive tour</p>
+          <h2>Inside my riad</h2>
           <p className="intro-copy">
-            I build storefronts and make the videos that bring people in. Upstairs, I study AI
-            engineering. On the roof, I play football.
+            Try the computer at my desk, plan a video in the studio, or head up to the roof
+            for football tactics. Choose a room or walk through the house in 3D.
           </p>
           <div className="actions">
             <button className="primary-button" aria-haspopup="dialog" onClick={enter}>
-              <DoorOpen size={19} /> Enter my house
+              <DoorOpen size={19} /> Walk in 3D
             </button>
             <Link className="secondary" to="/#services">
               My services <ArrowRight size={17} />
@@ -415,7 +408,7 @@ export default function House() {
               alt="A Moroccan home with a code desk, AI lab, filming studio, shop and rooftop football pitch."
               width="1254"
               height="1254"
-              fetchPriority="high"
+              loading="lazy" fetchPriority="low"
             />
             <button
               className="door"

@@ -8,7 +8,7 @@ if(!template.includes('<div id="root"></div>'))throw new Error("Root placeholder
 for(const path of routes){
   const {body,head}=renderPage(path);
   const file=path==="/"?"index.html":path.slice(1)+".html";
-  const html=template.replace(/<meta\s+name="portfolio-seo-placeholder"\s+content=""\s*\/?>/,()=>head).replace('<div id="root"></div>',()=>'<div id="root">'+body+"</div>");
+  const html=template.replace('<html lang="en"',["/de","/kontakt"].includes(path)?'<html lang="de"':'<html lang="en"').replace(/<meta\s+name="portfolio-seo-placeholder"\s+content=""\s*\/?>/,()=>head).replace('<div id="root"></div>',()=>'<div id="root">'+body+"</div>");
   if(!html.includes("<h1")||html.includes("portfolio-seo-placeholder"))throw new Error("Failed to prerender "+path);
   await writeFile(resolve("dist",file),html);
   console.log("Prerendered",path,"→",file);

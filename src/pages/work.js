@@ -32,6 +32,11 @@ export const skills = [
     "Product positioning · Buyer questions · Mobile shopping flows",
   ],
   [
+    "AI engineering in practice",
+    "I’m learning to classify support requests, check ambiguous inputs and keep a human review step. Try the English and German examples in my studio.",
+    "Text classification · Naive Bayes · Model evaluation · Human review",
+  ],
+  [
     "Beyond my core stack",
     "I’ve used these tools in training and independent practice.",
     "Java · Spring Boot · Node.js · Express · MongoDB · Docker · Python · WordPress",
@@ -44,6 +49,13 @@ export const skills = [
 ];
 
 export const services = [
+  {
+    id:"ai",
+    name:"AI workflow prototypes",
+    copy:"I can prototype a small classification task with sample data, show where it struggles and design a review step for your team.",
+    scope:"Sample inputs · Classification · Review queue",
+    topic:"Automation discussion",
+  },
   {
     id: "launch",
     name: "Product launch",

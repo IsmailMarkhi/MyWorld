@@ -6,7 +6,7 @@ import { PAGES } from "../src/seo.js";
 const html = (file) => readFile("dist/" + file + ".html", "utf8");
 test("the public build contains the profile, services and contact routes only", async () => {
   const paths = Object.keys(PAGES).sort();
-  assert.deepEqual(paths, ["/", "/about", "/contact", "/services", "/skills", "/vision"]);
+  assert.deepEqual(paths, ["/", "/about", "/contact", "/de", "/kontakt", "/services", "/skills", "/vision"]);
   const files = await readdir("dist");
   assert.ok(!files.includes("projects.html") && !files.includes("resume.pdf"));
   assert.deepEqual((await readdir("dist/work")).sort(), ["riad.webp", "terminal.webp"]);
@@ -16,7 +16,7 @@ test("the public build contains the profile, services and contact routes only", 
       page,
       /href="\/projects|href="\/resume.pdf|github\.com\/|case study|project archive/i,
     );
-    assert.ok(page.includes('href="/vision"'));
+    assert.ok(page.includes(['/de','/kontakt'].includes(route)?'href="/de#vision"':'href="/vision"'));
   }
 });
 test("every service links to the right inquiry topic", async () => {
@@ -38,6 +38,6 @@ test("the house is discoverable in the first HTML response", async () => {
   const content = await html("index");
   assert.ok(content.includes("/work/riad.webp"));
   assert.equal((content.match(/class="pin pin-/g) || []).length, 5);
-  for (const route of ["/contact", "/services", "/skills", "/about", "/vision"])
+  for (const route of ["/contact", "/de", "/services", "/skills", "/about", "/vision"])
     assert.ok(content.includes('href="' + route + '"'));
 });
