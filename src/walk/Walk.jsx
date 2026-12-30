@@ -16,6 +16,7 @@ export default function Walk({ active, onRoom, onExit }) {
     arrow = useRef(null),
     stick = useRef(null),
     controller = useRef(null);
+  const [cpu, setCpu] = useState(false);
   const [status, setStatus] = useState("loading");
   const [{ room, level, landing }, update] = useState({ room: 5, level: 0 });
   const [menu, setMenu] = useState(false);
@@ -33,15 +34,22 @@ export default function Walk({ active, onRoom, onExit }) {
     function unavailable() {
       if (disposed) return;
       cleanup();
-      setStatus("fallback");
+      if (cpu) setStatus("fallback");
+      else {
+        setMenu(false);
+        setStatus("loading");
+        setCpu(true);
+      }
     }
     node.showModal();
     target.addEventListener("webglcontextlost", unavailable);
-    import("./controller")
-      .then(({ startWalk }) => {
+    Promise.all([import("./controller"), cpu ? import("./software") : import("./renderer")])
+      .then(([{ startWalk }, engine]) => {
         if (disposed) return;
         controller.current = startWalk({
           canvas: target,
+          render: cpu ? engine.software : engine.renderer,
+          unavailable,
           stick: stick.current,
           arrow: arrow.current,
           update,
@@ -56,7 +64,7 @@ export default function Walk({ active, onRoom, onExit }) {
       cleanup();
       node.close();
     };
-  }, [onRoom]);
+  }, [onRoom, cpu]);
   useEffect(() => {
     controller.current?.setEnabled(active && ready && !menu);
   }, [active, ready, menu]);
@@ -93,6 +101,7 @@ export default function Walk({ active, onRoom, onExit }) {
       }}
     >
       <canvas
+        key={cpu ? "cpu" : "gpu"}
         ref={canvas}
         aria-label="3D interior. Use WASD to walk and the left and right arrows to turn. Choose Rooms to jump directly."
       />
@@ -177,6 +186,7 @@ export default function Walk({ active, onRoom, onExit }) {
         <section className="walk-picker">
           <h2>{fallback ? "Explore without 3D" : "Jump to a room"}</h2>
           <p>
+            {cpu && !fallback && "Lightweight 3D · "}
             {fallback
               ? "The 3D view couldn’t load here. All five activities are available below."
               : "Walk through the arches or take the tiled stairs to the next floor."}
@@ -184,7 +194,11 @@ export default function Walk({ active, onRoom, onExit }) {
           {[5, 2, 3, 6, 0, 1, 4]
             .filter((i) => !fallback || i < 5)
             .map((i) => (
-              <button key={i} onClick={() => go(i)}>
+              <button
+                key={i}
+                aria-current={!fallback && room === i ? "location" : undefined}
+                onClick={() => go(i)}
+              >
                 {i < 5 ? <DoorOpen size={17} /> : <Footprints size={17} />} {rooms[i].name}
                 <small>{floors[rooms[i].level]}</small>
               </button>

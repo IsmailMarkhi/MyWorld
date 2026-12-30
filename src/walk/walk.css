@@ -291,3 +291,74 @@ body:has(.walk-view[open]) {
     min-height: 46px;
   }
 }
+
+/* Keep the full-screen viewport stable while the underlying page stops scrolling. */
+html:has(.walk-view[open]) {
+  scroll-behavior: auto;
+  overflow: hidden;
+}
+.walk-view {
+  --glass: rgba(5, 31, 28, 0.91);
+  font-variant-numeric: tabular-nums;
+}
+.walk-view .walk-action {
+  background: #ffda91;
+  color: #112822;
+}
+.walk-picker {
+  background: #071f1dfc;
+  touch-action: pan-y;
+}
+.walk-picker button[aria-current="location"] {
+  border-color: #edc37c;
+  background: #20423b;
+  color: #ffdfa9;
+}
+.walk-picker button:hover small,
+.walk-view button:focus-visible small {
+  color: inherit;
+}
+.walk-location small,
+.walk-picker small {
+  color: #ffda91;
+}
+.walk-stick,
+.walk-view canvas {
+  -webkit-touch-callout: none;
+}
+@media (max-width: 365px) {
+  .walk-location strong {
+    font-size: 14px;
+  }
+  .walk-view .walk-map {
+    padding-inline: 10px;
+  }
+  .walk-map svg {
+    display: none;
+  }
+  .walk-picker button {
+    font-size: 14px;
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .walk-picker small {
+    font-size: 9px;
+  }
+}
+@media (max-height: 430px) {
+  .walk-stick {
+    width: 82px;
+    height: 82px;
+  }
+  .walk-plan {
+    width: 82px;
+  }
+  .walk-action,
+  .walk-tip {
+    bottom: 0;
+    max-width: calc(100% - 170px);
+  }
+  .walk-controls {
+    min-height: 56px;
+  }
+}

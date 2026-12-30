@@ -1,5 +1,4 @@
 import { place, move, roomAt, clamp } from "./layout";
-import { renderer } from "./renderer";
 
 const actions = new Set([
   "KeyW",
@@ -13,8 +12,8 @@ const actions = new Set([
   "KeyE",
 ]);
 
-export function startWalk({ canvas, stick, arrow, update, open }) {
-  const scene = renderer(canvas);
+export function startWalk({ canvas, stick, arrow, update, open, render, unavailable }) {
+  const scene = render(canvas);
   const abort = new AbortController();
   const listen = (el, event, fn) => el.addEventListener(event, fn, { signal: abort.signal });
   const keys = new Set();
@@ -32,16 +31,22 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
     vx = 0,
     vz = 0;
   let scale = 1,
-    slow = 0;
+    slow = 0,
+    fast = 0;
+  const coarse = matchMedia("(pointer:coarse)").matches;
+  const budget = scene.software ? (coarse ? 98000 : 162000) : coarse ? 680000 : 1500000;
+  let stickBox;
 
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
-    const budget = matchMedia("(pointer:coarse)").matches ? 795000 : 1580000;
+
     const ratio = scale * Math.min(window.devicePixelRatio, 1.6, Math.sqrt(budget / (w * h)));
-    canvas.width = Math.round(w * ratio);
-    canvas.height = Math.round(h * ratio);
+    const width = Math.max(1, Math.round(w * ratio)),
+      height = Math.max(1, Math.round(h * ratio));
+    if (canvas.width !== width) canvas.width = width;
+    if (canvas.height !== height) canvas.height = height;
     schedule();
   }
   function schedule() {
@@ -66,7 +71,12 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
     vx += ((f * sin + r * cos) * speed - vx) * smoothing;
     vz += ((r * sin - f * cos) * speed - vz) * smoothing;
     move(p, vx * dt, vz * dt);
-    scene.draw(p);
+    try {
+      scene.draw(p);
+    } catch {
+      unavailable();
+      return;
+    }
     arrow.setAttribute("transform", `translate(${p.x} ${p.z}) rotate(${(p.yaw * 180) / Math.PI})`);
     const room = roomAt(p);
     const landing = p.z <= -6.15 && p.x < -0.5;
@@ -78,10 +88,11 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
     const moving = turn || f || r || Math.abs(vx) + Math.abs(vz) > 0.012;
     if (moving || lookId !== null) {
       // Reduce fragment work on devices that struggle during continuous motion.
-      slow = gap > 32 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow >= 5 && scale > 0.5) {
-        scale = Math.max(0.5, scale * (gap > 65 ? 0.55 : 0.78));
-        slow = 0;
+      slow = gap > 27 ? slow + 1 : Math.max(0, slow - 1);
+      fast = gap < 19 ? fast + 1 : 0;
+      if ((slow >= 5 && scale > 0.5) || (fast >= 90 && scale < 1)) {
+        scale = clamp(scale * (slow >= 5 ? 0.78 : 1.12), 0.5, 1);
+        slow = fast = 0;
         resize();
       }
     }
@@ -139,10 +150,15 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
   });
   function steer(e) {
     if (e.pointerId !== stickId) return;
-    const box = stick.getBoundingClientRect(),
+    const box = stickBox,
       radius = box.width * 0.34;
     const dx = e.clientX - box.left - box.width / 2,
       dy = e.clientY - box.top - box.height / 2;
+    if (Math.hypot(dx, dy) < radius * 0.09) {
+      sx = sy = 0;
+      stick.firstElementChild.style.transform = "";
+      return;
+    }
     const divisor = Math.max(radius, Math.hypot(dx, dy));
     sx = dx / divisor;
     sy = -dy / divisor;
@@ -151,6 +167,7 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
   }
   listen(stick, "pointerdown", (e) => {
     if (!enabled || stickId !== null || e.button !== 0) return;
+    stickBox = stick.getBoundingClientRect();
     stickId = e.pointerId;
     stick.setPointerCapture(stickId);
     steer(e);
@@ -159,8 +176,13 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
   listen(stick, "lostpointercapture", (e) => {
     if (e.pointerId === stickId) releaseStick();
   });
-  const observer = new ResizeObserver(resize);
-  observer.observe(canvas);
+  const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(resize) : null;
+  observer?.observe(canvas);
+  listen(window, "resize", () => {
+    stop();
+    resize();
+  });
+  listen(window, "focus", schedule);
   resize();
   return {
     jump(index) {
@@ -176,7 +198,7 @@ export function startWalk({ canvas, stick, arrow, update, open }) {
     dispose() {
       enabled = false;
       stop();
-      observer.disconnect();
+      observer?.disconnect();
       abort.abort();
       scene.dispose();
     },
