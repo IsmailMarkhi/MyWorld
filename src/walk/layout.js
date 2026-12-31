@@ -9,6 +9,8 @@ export const rooms = [
   { name: "Rooftop pitch", level: 2, x: 4.6, z: 3.05, yaw: 0 },
   { name: "Entrance", level: 0, x: 0, z: 4.32, yaw: 0 },
   { name: "Upper gallery", level: 1, x: 0, z: 4.32, yaw: 0 },
+  { name: "Library", level: 1, x: 1.24, z: -4.42, yaw: Math.PI / 2 },
+  { name: "Meeting room", level: 0, x: 1.24, z: -4.42, yaw: Math.PI / 2 },
 ];
 export const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
 export function place(index = 5) {
@@ -22,6 +24,7 @@ export function height(p) {
 export function roomAt(p) {
   if (p.flight !== null) return -1;
   if (p.level === 2) return 4;
+  if (p.x > 0.54 && p.x < 3.5 && p.z < -3.14 && p.z > -5.85) return p.level === 1 ? 7 : 8;
   if (Math.abs(p.x) < 3.8) return 5 + p.level;
   return (p.level === 0 ? 2 : 0) + (p.x > 0 ? 1 : 0);
 }
@@ -35,6 +38,7 @@ function canStand(x, z, level) {
     if (near(x, z, 2.29, -6.38, 0.32) || near(x, z, 6.91, -6.38, 0.32)) return false;
     return true;
   }
+  if (level === 0 && near(x, z, 1.47, -1.84, 1.06)) return false;
   if (ax > 3.14 && (z < -0.68 || z > 2.18) && ax < 4.06) return false;
   if (ax >= 4.06) {
     if (ax > 7.48) return false;

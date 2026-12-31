@@ -187,6 +187,51 @@ export function buildRiad() {
       cylinder(sign * 6.1, 3.42, 0.75, 0.02, 0.6, brass);
       lamp(sign * 6.1, 2.85, 0.75, 0.95);
     }
+    if (!up) {
+      group(1.47, 0, -1.84, 0, () => {
+        cylinder(0, 0, 0, 0.89, 0.11, teal, M.tile, 1, 0.89, 12);
+        cylinder(0, 0.11, 0, 0.81, 0.21, cream, M.tile, 1, 0.81, 12);
+        cylinder(0, 0.32, 0, 0.83, 0.022, brass, 0, 1, 0.83, 12);
+        cylinder(0, 0.342, 0, 0.72, 0.012, 0x22979d, 0, 1, 0.72, 24);
+        cylinder(0, 0.35, 0, 0.19, 0.46, teal, M.tile, 1, 0.08);
+        cylinder(0, 0.81, 0, 0.08, 0.19, cream, 0, 1, 0.36, 12);
+        cylinder(0, 1, 0, 0.36, 0.045, brass);
+        cylinder(0, 1.045, 0, 0.32, 0.012, 0x60d8d2);
+      });
+    }
+    // Brass filigree, bougainvillea and carved corbels in the two galleries.
+    for (const s of [-1, 1]) {
+      for (let j = 0; j < 10; j++) {
+        const z = -0.72 + j * 0.325,
+          h = 3.78 - 0.27 * Math.sin(j * 0.34);
+        box(3.33 * s, h, z, 0.115, 0.13, 0.32, 0x295337);
+        for (let k = 0; k < 3; k++)
+          ball(
+            3.25 * s,
+            h - 0.1 - 0.08 * Math.cos(k * j),
+            z + 0.085 * k,
+            0.096,
+            k % 2 ? 0xcf2169 : 0xf04b72,
+            4,
+          );
+      }
+      for (let i = 0; i < 6; i++) {
+        const z = 4.72 - i * 1.98;
+        box(3.28 * s, 3.73, z, 0.39, 0.32, 0.21, oak, M.wood);
+        box(3.28 * s, 3.55, z, 0.41, 0.04, 0.24, brass);
+      }
+      for (let j = 0; j < 4; j++) {
+        const a = [s * 3.22, 3.48, 2.62],
+          b = [s * 3.22, 3.09, 2.62 + j * 0.5];
+        const x = s * (3.22 - j * 0.51);
+        a[0] = x;
+        b[0] = x;
+        b[2] = 2.62;
+        b[1] += 0.17 * Math.cos(j * 1.34);
+        rod(a, b, 0.011, brass, 4);
+        lamp(...b, 0.39);
+      }
+    }
     stairway();
     for (let z = -7; z < 5; z += 2) {
       const start = z >= -5 && z <= -1 ? -0.55 : -3.5;
@@ -197,7 +242,29 @@ export function buildRiad() {
     cylinder(0, 3.48, 1.23, 0.025, 0.64, brass);
     lamp(0, 2.6, 1.23, 1.32);
     group(3.4, 0, -3.81, -pi / 2, () => {
-      painting(0, 2.45, 0, 1.63, 1.95);
+      if (up) {
+        for (let row = 0; row < 4; row++) {
+          box(0, 1.14 + row * 0.55, 0.13, 2.32, 0.08, 0.34, oak, M.wood);
+          for (let j = 0; j < 13; j++) {
+            const h = 0.3 + ((j * 7) % 5) * 0.04;
+            box(
+              -1 + j * 0.165,
+              1.18 + row * 0.55 + h / 2,
+              0.19,
+              0.15,
+              h,
+              0.23,
+              [teal, dark, brass, blue, oak][(j + row) % 5],
+            );
+            box(-1 + j * 0.165, 1.25 + row * 0.55, 0.31, 0.15, 0.019, 0.012, cream);
+          }
+        }
+      } else {
+        painting(0, 2.45, 0, 1.63, 1.95);
+        cylinder(0.36, 0.96, 0.26, 0.17, 0.19, brass);
+        cylinder(0.36, 1.15, 0.26, 0.18, 0.12, brass, 0, 1, 0.045);
+        for (const x of [0.02, 0.74]) cylinder(x, 0.96, 0.28, 0.085, 0.15, 0x8ed6ce);
+      }
       box(0, 0.47, 0.22, 2.24, 0.94, 0.48, oak, M.panels);
       pot(1.55, 0.44, 1.25);
       lamp(-0.53, 0.96, 0.31, 0.7);

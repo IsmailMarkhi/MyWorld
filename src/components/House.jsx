@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight,
@@ -16,6 +16,7 @@ import {
   MousePointer2,
 } from "lucide-react";
 import Walk from "../walk/Walk";
+import { Experience, Library, Meeting } from "./Experiences";
 import Knot from "./Knot";
 
 const rooms = [
@@ -73,6 +74,26 @@ const rooms = [
     action: "Talk football",
     topic: "Football collaboration",
     Demo: Pitch,
+  },
+  {
+    id: "library",
+    name: "Library",
+    label: "Training & experience",
+    title: "My library",
+    body: "Open a chapter to see how I learned to build for the web.",
+    topic: "Internship",
+    action: "Discuss an internship",
+    Demo: Library,
+  },
+  {
+    id: "meeting",
+    name: "Meeting room",
+    label: "Work together",
+    title: "Mint tea and a brief",
+    body: "Tell me what you want to build, who will use it and when you need it.",
+    topic: "Freelance inquiry",
+    action: "Request a quote",
+    Demo: Meeting,
   },
 ];
 
@@ -353,6 +374,7 @@ export default function House() {
   const [index, setIndex] = useState(null);
   const dialog = useRef(null);
   const [walking, setWalking] = useState(false);
+  const visit3d = useCallback((i) => setIndex(i >= 7 ? i - 2 : i), []);
   const enter = () => setWalking(true);
   const room = rooms[index];
   const command = index === -1;
@@ -381,8 +403,9 @@ export default function House() {
           <p className="eyebrow">Interactive tour</p>
           <h2>Inside my riad</h2>
           <p className="intro-copy">
-            Try the computer at my desk, plan a video in the studio, or head up to the roof
-            for football tactics. Choose a room or walk through the house in 3D.
+            Try the computer at my desk, plan a video in the studio, or head up to the roof for a penalty
+            shootout. Find the library and meeting room in the rear galleries. Choose a room or walk
+            through the house in 3D.
           </p>
           <div className="actions">
             <button className="primary-button" aria-haspopup="dialog" onClick={enter}>
@@ -391,6 +414,14 @@ export default function House() {
             <Link className="secondary" to="/#services">
               My services <ArrowRight size={17} />
             </Link>
+          </div>
+          <div className="extra-rooms">
+            <button onClick={() => setIndex(5)} aria-haspopup="dialog">
+              Library ↗
+            </button>
+            <button onClick={() => setIndex(6)} aria-haspopup="dialog">
+              Meeting room ↗
+            </button>
           </div>
           <button
             className="command-key"
@@ -408,7 +439,8 @@ export default function House() {
               alt="A Moroccan home with a code desk, AI lab, filming studio, shop and rooftop football pitch."
               width="1254"
               height="1254"
-              loading="lazy" fetchPriority="low"
+              loading="lazy"
+              fetchPriority="low"
             />
             <button
               className="door"
@@ -416,7 +448,7 @@ export default function House() {
               aria-haspopup="dialog"
               onClick={enter}
             />
-            {rooms.map((item, i) => (
+            {rooms.slice(0, 5).map((item, i) => (
               <button
                 key={item.id}
                 className={"pin pin-" + item.id}
@@ -436,7 +468,7 @@ export default function House() {
           </p>
         </div>
       </div>
-      {walking && <Walk active={index === null} onRoom={setIndex} onExit={() => setWalking(false)} />}
+      {walking && <Walk active={index === null} onRoom={visit3d} onExit={() => setWalking(false)} />}
       <dialog
         className="house-dialog"
         ref={dialog}
@@ -472,7 +504,7 @@ export default function House() {
                     <ArrowUpRight size={16} />
                   </Link>
                 </div>
-                <room.Demo />
+                <Experience index={index} Demo={room.Demo} />
               </div>
               <div className="tour-steps">
                 <button
@@ -481,7 +513,7 @@ export default function House() {
                 >
                   <ArrowLeft size={19} />
                 </button>
-                <span className="metadata">Room 0{index + 1} / 05</span>
+                <span className="metadata">Room 0{index + 1} / 07</span>
                 <button onClick={() => setIndex((index + 1) % rooms.length)}>
                   {rooms[(index + 1) % rooms.length].name}
                   <ArrowRight size={18} />

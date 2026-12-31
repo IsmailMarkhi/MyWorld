@@ -362,3 +362,57 @@ html:has(.walk-view[open]) {
     min-height: 56px;
   }
 }
+.walk-view .map-tap {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 126px;
+  height: 91px;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 14px;
+}
+.map-tap .walk-plan {
+  width: 100%;
+  bottom: 0;
+  right: 0;
+}
+.walk-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #ffffff33;
+}
+.walk-options button {
+  font-size: 13px;
+  margin: 0;
+  padding: 6px 10px;
+  justify-content: center;
+}
+.walk-view .stop-guide {
+  position: absolute;
+  top: calc(var(--top) + 76px);
+  left: var(--side);
+  z-index: 2;
+  font-size: 13px;
+}
+@media (max-width: 680px), (max-height: 480px) {
+  .walk-view .map-tap {
+    width: 94px;
+    height: 68px;
+  }
+}
+@media (max-height: 430px) {
+  .walk-view .map-tap {
+    width: 80px;
+    height: 58px;
+  }
+}
+@media (max-width: 360px) {
+  .walk-options button {
+    font-size: 12px;
+    padding: 4px;
+  }
+}

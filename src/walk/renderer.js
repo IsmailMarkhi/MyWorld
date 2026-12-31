@@ -1,3 +1,4 @@
+import { animate } from "./life";
 import { makeAtlas } from "./materials";
 import { buildRiad } from "./world";
 import { height, rise, clamp } from "./layout";
@@ -30,6 +31,8 @@ in vec4 shade;
 in vec3 point;
 flat in float tile;
 uniform sampler2D atlas;
+uniform float day;
+uniform float seconds;
 uniform vec3 eye;
 out vec4 pixel;
 float falloff(vec3 d){return 1./(1.+dot(d,d));}
@@ -57,12 +60,25 @@ void main(){
    if(p.y>=8.39)light=vec3(.75,.81,.95)+vec3(.87,.41,.09)*falloff((p-vec3(-5.,10.,1.))*.25);
    else if(tile!=4.&&tile!=5.)light*=.78+.22*edge;
    if(tile==4.)light*=.73+.27*smoothstep(0.,1.,min(abs(local.x-3.58),abs(p.z-4.95)));
+   if(p.y<.08){
+     float radius=distance(p.xz,vec2(1.47,-1.84));
+     light*=.56+.44*smoothstep(.73,1.1,radius);
+   }
    col*=light;
  }
  float d=distance(eye,point);
  float haze=smoothstep(5.,38.,d)*.44;
  col=mix(col,vec3(.38,.29,.41),haze);
  if(tile==8. && p.y>8.4)col=mix(col,vec3(.065,.1,.22),smoothstep(19.,31.,p.y));
+ if(tile==12.)col*=.97+.045*sin(seconds*3.+p.x);
+ if(day>0.){
+  float sun=.72+.28*cos(seconds*.15);
+  float lattice=smoothstep(.05,.17,abs(sin((p.x+p.z*.28+seconds*.015)*4.)));
+  float pool=max(0.,1.-abs(p.z+4.5)*.31);
+  col+=vec3(.29,.26,.17)*sun*mix(.33,1.,lattice)*pool*max(0.,1.-abs(mod(p.y+.1,4.2)-.1)*3.);
+  col=mix(col,col*vec3(.96,1.06,1.15)+vec3(.028,.057,.084),.75);
+  if(tile==8.)col=mix(vec3(.98,.8,.61),vec3(.21,.65,.92),clamp(.5+(p.y-eye.y)*.06,0.,1.));
+ }
  pixel=vec4(col,1.);
 }`;
 
@@ -101,7 +117,10 @@ export function renderer(canvas) {
   const data = buildRiad();
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, data.vertices, gl.STATIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, data.vertices.byteLength + 512 * 1024, gl.DYNAMIC_DRAW);
+  gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.vertices);
+  const daylight = gl.getUniformLocation(program, "day"),
+    seconds = gl.getUniformLocation(program, "seconds");
   let offset = 0;
   [3, 2, 3, 2].forEach((size, i) => {
     gl.enableVertexAttribArray(i);
@@ -123,12 +142,17 @@ export function renderer(canvas) {
     const zoom = clamp(ratio * 0.84, 0.81, 1.26);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    gl.uniform3f(eye, p.x, y + 1.58, p.z);
+    gl.uniform1f(daylight, p.day ? 1 : 0);
+    gl.uniform1f(seconds, p.clock);
+    gl.uniform3f(eye, p.x, y + p.eye, p.z);
+    const live = animate(p);
+    if (live.length) gl.bufferSubData(gl.ARRAY_BUFFER, data.vertices.byteLength, live);
     gl.uniform4f(angle, Math.sin(p.yaw), Math.cos(p.yaw), Math.sin(p.pitch), Math.cos(p.pitch));
     gl.uniform2f(scale, zoom / ratio, zoom);
     for (const { level, start, count } of orders[Math.round(y / rise)]) {
       if (Math.abs(level - y / rise) < 1.02) gl.drawArrays(gl.TRIANGLES, start, count);
     }
+    if (live.length) gl.drawArrays(gl.TRIANGLES, data.vertices.length / 10, live.length / 10);
   }
   function dispose() {
     gl.deleteBuffer(buffer);

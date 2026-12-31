@@ -1,3 +1,4 @@
+import { animate } from "./life";
 import { makeAtlas } from "./materials";
 import { buildRiad } from "./world";
 import { clamp, height, rise } from "./layout";
@@ -11,7 +12,7 @@ export function software(canvas) {
     side = atlas.width,
     tileSize = side / 4;
   const tex = atlas.getContext("2d").getImageData(0, 0, side, side).data;
-  const { vertices: v, ranges } = buildRiad();
+  const { vertices, ranges } = buildRiad();
   const near = 0.055;
   const input = new Float64Array(15),
     poly = new Float64Array(20);
@@ -89,12 +90,14 @@ export function software(canvas) {
     depth.fill(0);
     image.data.fill(0);
     const floor = height(p),
-      eye = floor + 1.58,
+      eye = floor + p.eye,
       sy = Math.sin(p.yaw),
       cy = Math.cos(p.yaw),
       sp = Math.sin(p.pitch),
       cp = Math.cos(p.pitch);
-    for (const range of ranges) {
+    const live = animate(p);
+    for (const range of [...ranges, { level: p.level, start: 0, count: live.length / 10, live: true }]) {
+      const v = range.live ? live : vertices;
       if (Math.abs(range.level - floor / rise) >= 1.02) continue;
       for (let i = range.start * 10, end = i + range.count * 10; i < end; i += 30) {
         let mask = 31;
@@ -141,8 +144,8 @@ export function software(canvas) {
         }
         const tile = v[i + 8],
           base = 4 * tileSize * ((tile % 4) + Math.floor(tile / 4) * side);
-        const warm = range.level !== 2 && v[i + 9] < 1.55,
-          light = v[i + 9];
+        const warm = !p.day && range.level !== 2 && v[i + 9] < 1.55,
+          light = v[i + 9] * (p.day ? (tile === 8 ? 1.42 : 1.08) : 1);
         const red = v[i + 5] * light * (warm ? 1.14 : 0.89),
           green = v[i + 6] * light * (warm ? 0.94 : 0.92),
           blue = v[i + 7] * light * (warm ? 0.77 : 1);

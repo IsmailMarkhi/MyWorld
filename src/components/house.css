@@ -556,3 +556,166 @@ body:has(.house-dialog[open]) {
 .safety #scene-title:focus {
   outline: none;
 }
+.room-kit {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border-radius: 16px;
+  background: #082e2b;
+  color: #fff6dd;
+  overflow-wrap: anywhere;
+}
+.room-kit input,
+.room-kit button,
+.room-kit a,
+.room-kit summary {
+  display: block;
+  font: inherit;
+  min-height: 44px;
+  border-radius: 9px;
+  padding: 10px 12px;
+}
+.room-kit input {
+  margin-top: 5px;
+  width: 100%;
+  min-width: 0;
+  color: #122c28;
+  background: #fffaf0;
+  accent-color: #ffbf64;
+  font-size: 16px;
+}
+.room-kit button,
+.room-kit a {
+  background: #ffd58f;
+  color: #092c28;
+  font-weight: 650;
+  cursor: pointer;
+}
+.room-kit summary {
+  cursor: pointer;
+  background: #ffffff16;
+}
+.room-kit output {
+  color: #ffe0a9;
+}
+.aim {
+  display: flex;
+  gap: 6px;
+}
+.aim button {
+  flex: 1;
+  padding: 6px;
+}
+.mini-pitch,
+.cut {
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  height: 160px;
+  background: linear-gradient(#172743, #fda161 39%, #33704b 40%, #164231);
+}
+.net {
+  position: absolute;
+  inset: 15% 13% 51%;
+  border: 3px solid ivory;
+  border-bottom: 0;
+  background:
+    repeating-linear-gradient(90deg, #fff4 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(0deg, #fff4 0 1px, transparent 1px 8px);
+}
+.keeper,
+.shot,
+.cut span {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 25px;
+}
+.keeper {
+  top: 24%;
+  color: orange;
+  font-style: normal;
+}
+.shot {
+  bottom: 6%;
+}
+.lane0 {
+  left: 22%;
+}
+.lane2 {
+  left: 78%;
+}
+.keeper[class*="lane"]:not(.laneundefined) {
+  animation: dive 0.55s ease-out;
+}
+.shot[class*="lane"]:not(.laneundefined) {
+  bottom: 56%;
+  font-size: 16px;
+  animation: kick 0.62s ease-out;
+}
+@keyframes kick {
+  from {
+    bottom: 6%;
+    left: 50%;
+    font-size: 28px;
+  }
+  70% {
+    bottom: 64%;
+  }
+}
+@keyframes dive {
+  from {
+    left: 50%;
+  }
+}
+.cut b {
+  position: absolute;
+  inset: auto 0 0;
+  background: #03120bd9;
+  padding: 10px;
+}
+.cut span {
+  top: 43%;
+}
+.clip1 {
+  background: linear-gradient(40deg, #174330, #7bb561);
+}
+.clip2 {
+  background: linear-gradient(40deg, #7b3228, #eab567);
+}
+.playing span {
+  animation: rollShot 3s linear infinite;
+}
+@keyframes rollShot {
+  from {
+    left: 8%;
+    transform: rotate(0);
+  }
+  to {
+    left: 84%;
+    transform: rotate(540deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .room-kit * {
+    animation: none !important;
+  }
+}
+.extra-rooms {
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+.extra-rooms button {
+  font: inherit;
+  color: #ffdb9b;
+  min-height: 44px;
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+}
+.extra-rooms button:hover {
+  text-decoration: underline;
+}

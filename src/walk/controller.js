@@ -1,3 +1,4 @@
+import { camera } from "./life";
 import { place, move, roomAt, clamp } from "./layout";
 
 const actions = new Set([
@@ -10,6 +11,8 @@ const actions = new Set([
   "ArrowUp",
   "ArrowDown",
   "KeyE",
+  "ShiftLeft",
+  "ShiftRight",
 ]);
 
 export function startWalk({ canvas, stick, arrow, update, open, render, unavailable }) {
@@ -35,14 +38,29 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
     fast = 0;
   const coarse = matchMedia("(pointer:coarse)").matches;
   const budget = scene.software ? (coarse ? 98000 : 162000) : coarse ? 680000 : 1500000;
-  let stickBox;
+  let stickBox,
+    timer = 0,
+    phase = 0,
+    step = 0,
+    started = 0,
+    clock = 0,
+    drift = 0;
+  let options = {};
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function ambient() {
+    if (!enabled || document.hidden || reduced || options.eco) return;
+    timer = setTimeout(schedule, scene.software ? 100 : 55);
+  }
 
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
 
-    const ratio = scale * Math.min(window.devicePixelRatio, 1.6, Math.sqrt(budget / (w * h)));
+    const ratio =
+      (options.eco ? 0.72 : 1) *
+      scale *
+      Math.min(window.devicePixelRatio, 1.6, Math.sqrt(budget / (w * h)));
     const width = Math.max(1, Math.round(w * ratio)),
       height = Math.max(1, Math.round(h * ratio));
     if (canvas.width !== width) canvas.width = width;
@@ -50,6 +68,7 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
     schedule();
   }
   function schedule() {
+    clearTimeout(timer);
     if (enabled && !document.hidden && !frame) frame = requestAnimationFrame(tick);
   }
   function tick(now) {
@@ -57,6 +76,14 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
     const gap = time ? now - time : 16;
     const dt = clamp(gap, 0.001, 65) / 1000;
     time = now;
+    if (!started) started = now;
+    const opening = reduced ? 1 : clamp((now - started) / 1150, 0, 1);
+    if (!reduced) clock = now * 0.001;
+    if (options.tour && !reduced) {
+      const sweep = 0.36 * Math.sin((now - started) * 0.00066);
+      p.yaw += sweep - drift;
+      drift = sweep;
+    }
     const turn = keys.has("ArrowRight") - keys.has("ArrowLeft");
     p.yaw += turn * dt * 2.14;
     const f =
@@ -64,15 +91,29 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
       Number(keys.has("KeyW") || keys.has("ArrowUp")) -
       Number(keys.has("KeyS") || keys.has("ArrowDown"));
     const r = sx + keys.has("KeyD") - keys.has("KeyA");
-    const speed = 3.65 / Math.max(1, Math.hypot(f, r));
+    const speed =
+      (options.seated
+        ? 0
+        : keys.has("ShiftLeft") || keys.has("ShiftRight") || options.run
+          ? 5.6
+          : 3.65) / Math.max(1, Math.hypot(f, r));
     const sin = Math.sin(p.yaw),
       cos = Math.cos(p.yaw);
     const smoothing = 1 - Math.exp(-dt * 21);
     vx += ((f * sin + r * cos) * speed - vx) * smoothing;
     vz += ((r * sin - f * cos) * speed - vz) * smoothing;
+    const ox = p.x,
+      oz = p.z;
     move(p, vx * dt, vz * dt);
+    const travel = Math.hypot(ox - p.x, oz - p.z);
+    phase += travel * 4.1;
+    step += travel;
+    if (step > 0.74) {
+      step = 0;
+      options.foot?.();
+    }
     try {
-      scene.draw(p);
+      scene.draw(camera(p, options, phase, Math.min(1, travel / dt / 3), clock, opening));
     } catch {
       unavailable();
       return;
@@ -96,8 +137,9 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
         resize();
       }
     }
-    if (moving) schedule();
+    if (moving || opening < 1 || (options.tour && !reduced && !options.eco)) schedule();
     else {
+      ambient();
       time = 0;
       vx = vz = 0;
     }
@@ -108,6 +150,7 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
     stick.firstElementChild.style.transform = "";
   }
   function stop() {
+    clearTimeout(timer);
     cancelAnimationFrame(frame);
     frame = time = 0;
     keys.clear();
@@ -122,7 +165,7 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
     e.preventDefault();
     if (e.code === "KeyE") {
       const id = roomAt(p);
-      if (!e.repeat && id >= 0 && id < 5) open(id);
+      if (!e.repeat && id >= 0 && id !== 5 && id !== 6) open(id);
       return;
     }
     keys.add(e.code);
@@ -185,9 +228,20 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   listen(window, "focus", schedule);
   resize();
   return {
+    configure(settings) {
+      // Give the chase camera space when changing modes against the entrance wall.
+      if (settings.third && !options.third && Math.abs(p.x) < 0.1 && p.z > 4 && Math.abs(p.yaw) < 0.1) {
+        move(p, 0, -2.2);
+      }
+      options = settings;
+      resize();
+    },
     jump(index) {
+      drift = 0;
       stop();
       p = place(index);
+      if (!reduced)
+        canvas.animate?.([{ opacity: 0.22 }, { opacity: 1 }], { duration: 380, easing: "ease-out" });
       schedule();
     },
     setEnabled(value) {
