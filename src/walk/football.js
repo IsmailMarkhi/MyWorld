@@ -1,4 +1,4 @@
-import { drawKeeper } from "./athletes";
+import { captureDive, drawKeeper } from "./athletes";
 import { clamp, height, place } from "./layout";
 
 const sat = (v) => clamp(v, 0, 1);
@@ -65,7 +65,7 @@ function keeper(shot, time) {
     elbow[1] = Math.max(0.13, elbow[1]);
     return { knee, ankle, shoulder, elbow, glove };
   });
-  return { hips, neck, head, limbs };
+  return captureDive({ hips, neck, head, limbs }, time, dir, wide);
 }
 function flight(shot, t) {
   const { x, y, duration } = shot;
@@ -112,18 +112,9 @@ export function kick(target, ms) {
 export function matchCamera(match, now, ratio) {
   const shot = match.shot;
   const elapsed = shot ? (now - shot.start) / 1000 : 0;
-  const time = elapsed - 0.82,
-    run = sat(elapsed / 0.82);
-  const recover = sat((time + 0.065) / 0.45);
+  const time = elapsed - 0.82;
   const start = clamp(ratio * 0.89, 0.41, 0.78);
-  const actor = {
-    ...place(4),
-    x: 4.6 - mix(start, 0.107, run) - 0.046 * Math.sin(Math.PI * recover),
-    z: mix(1.04, spot + 0.3, run) - 0.29 * recover,
-
-    start,
-    kick: shot ? time : -1,
-  };
+  const actor = { ...place(4), start, kick: shot ? time : -1 };
   const follow = shot && !match.reduced ? sat(time / 0.78) : 0;
   const pan = follow * follow * (3 - 2 * follow);
   return {
@@ -135,6 +126,16 @@ export function matchCamera(match, now, ratio) {
     zoom: lens(ratio),
     actor,
     match: { shot, time },
+    ...(match.closeup
+      ? {
+          x: 4.6 - start,
+          z: 0.245,
+          yaw: Math.PI,
+          eye: 1.62,
+          pitch: -0.065,
+          zoom: clamp(ratio * 3, 1, 1.54),
+        }
+      : {}),
     clock: elapsed,
     day: true,
     opening: 1,

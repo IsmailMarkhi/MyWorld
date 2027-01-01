@@ -8,6 +8,7 @@ export default function Penalty({ match, exit, refresh }) {
   const [aim, setAim] = useState(null),
     [shot, setShot] = useState(null),
     [history, record] = useState([]);
+  const [portrait, show] = useState(false);
   const busy = !!shot;
   const end = history.length === 5;
   useEffect(() => {
@@ -48,7 +49,7 @@ export default function Penalty({ match, exit, refresh }) {
         tabIndex={0}
         aria-label="Rooftop penalties. Swipe toward the goal or use arrow keys and Space."
         onPointerDown={(e) => {
-          if (!e.isPrimary || e.button !== 0 || busy || end) return;
+          if (!e.isPrimary || e.button !== 0 || busy || portrait || end) return;
           e.currentTarget.focus();
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { ...point(e), id: e.pointerId, start: performance.now() };
@@ -71,7 +72,7 @@ export default function Penalty({ match, exit, refresh }) {
           }
         }}
         onKeyDown={(e) => {
-          if (busy || end) return;
+          if (busy || portrait || end) return;
           const a = aim || { x: 0.5, y: 0.4 };
           if (e.key === " " || e.key === "Enter") {
             e.preventDefault();
@@ -89,14 +90,28 @@ export default function Penalty({ match, exit, refresh }) {
         {aim && <span style={{ left: aim.x * 100 + "%", top: aim.y * 100 + "%" }} />}
       </div>
       <div className="kick-score">
-        <strong>MARKHI 10</strong>
+        <button
+          disabled={busy}
+          aria-label="View MARKHI 10"
+          aria-pressed={portrait}
+          onClick={() => {
+            match.closeup = !portrait;
+            show(!portrait);
+            refresh();
+            surface.current.focus();
+          }}
+        >
+          {portrait ? "Return" : "MARKHI 10"}
+        </button>
         <output>
           {history.filter((v) => v === "Goal").length} goals · {history.length}/5
         </output>
         <button onClick={exit}>Back to roof</button>
       </div>
       <div className="kick-help" role="status">
-        {busy ? (
+        {portrait ? (
+          "Ismail Markhi · 10"
+        ) : busy ? (
           "MARKHI · 10"
         ) : end ? (
           <button

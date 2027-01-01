@@ -515,3 +515,14 @@ html:has(.walk-view[open]) {
     padding: 5px;
   }
 }
+.walk-view .kick-score button:first-child {
+  color: #ffde91;
+  padding-inline: 4px;
+  font-weight: bold;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.kick-score {
+  max-width: 99vw;
+}

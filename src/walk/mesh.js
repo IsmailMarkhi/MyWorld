@@ -27,10 +27,10 @@ export function mesh(stream) {
     pose = old;
   }
   // Corners start at top left, clockwise. UV coordinates count repeats in the atlas.
-  function quad(a, b, c, d, color, mat = 0, u = 1, v = 1, light = 1, offset = 0, startU = 0) {
+  function quad(a, b, c, d, color, mat = 0, u = 1, v = 1, light = 1, offset = 0, startU = 0, customUV) {
     const [r, g, blue] = rgb(color);
     const pts = [world(a), world(b), world(c), world(d)];
-    const uv = [
+    const uv = customUV ?? [
       [startU, offset],
       [u, offset],
       [u, v + offset],
