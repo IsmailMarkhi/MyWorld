@@ -501,17 +501,6 @@ export function buildRiad() {
       // Opaque strips keep early depth testing available throughout the scene.
       for (let i = -15; i <= 15; i++) front(i * 0.15, 1.14, -5.33, 0.016, 2.28, cream);
       for (let i = 1; i <= 15; i++) front(0, i * 0.15, -5.33, 4.62, 0.016, cream);
-      ball(0.22, 0.229, 0.4, 0.216, white, 12);
-      for (let i = 0; i < 6; i++)
-        ball(
-          0.22 + 0.19 * Math.cos((i * pi) / 3),
-          0.23 + 0.05 * (i % 2),
-          0.4 + 0.19 * Math.sin((i * pi) / 3),
-          0.053,
-          black,
-          6,
-        );
-      ball(0.22, 0.417, 0.4, 0.057, black, 6);
     });
     group(-6.76, 0, 3.25, pi, () => {
       floor(0, 0.02, 0, 4.1, 2.8, white, M.rug);

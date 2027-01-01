@@ -454,7 +454,7 @@ export default function House() {
                 className={"pin pin-" + item.id}
                 aria-haspopup="dialog"
                 aria-label={"Visit " + item.name}
-                onClick={() => setIndex(i)}
+                onClick={() => i===4?setWalking("pitch"):setIndex(i)}
               >
                 <span>
                   <item.Icon size={18} />
@@ -468,7 +468,7 @@ export default function House() {
           </p>
         </div>
       </div>
-      {walking && <Walk active={index === null} onRoom={visit3d} onExit={() => setWalking(false)} />}
+      {walking && <Walk startPitch={walking==="pitch"} active={index === null} onRoom={visit3d} onExit={() => setWalking(false)} />}
       <dialog
         className="house-dialog"
         ref={dialog}
@@ -504,7 +504,7 @@ export default function House() {
                     <ArrowUpRight size={16} />
                   </Link>
                 </div>
-                <Experience index={index} Demo={room.Demo} />
+                <Experience launch={()=>{dialog.current.close();setWalking("pitch")}} index={index} Demo={room.Demo} />
               </div>
               <div className="tour-steps">
                 <button

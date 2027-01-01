@@ -1,4 +1,3 @@
-import Penalty from "./Penalty";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { classify } from "./intent";
@@ -163,10 +162,19 @@ export function Meeting() {
     </div>
   );
 }
-const tools = [Desk, Experiment, Cut, Launch, Penalty];
-export function Experience({ index, Demo }) {
+const tools = [Desk, Experiment, Cut, Launch, null];
+export function Experience({ index, Demo, launch }) {
   const [alt, set] = useState(index === 4);
   const Tool = tools[index];
+  if (index === 4)
+    return (
+      <>
+        <button className="primary-button" onClick={launch}>
+          Play rooftop penalties in 3D
+        </button>
+        <Demo />
+      </>
+    );
   if (!Tool) return <Demo />;
   return (
     <div>

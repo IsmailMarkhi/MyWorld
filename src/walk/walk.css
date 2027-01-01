@@ -446,3 +446,72 @@ html:has(.walk-view[open]) {
 .look-player img {
   border-radius: 50%;
 }
+.kick-surface,
+.kick-score,
+.kick-help {
+  position: absolute;
+  z-index: 3;
+}
+.kick-surface {
+  inset: 0;
+  touch-action: none;
+  cursor: crosshair;
+}
+.walk-view .kick-surface:focus-visible {
+  outline-offset: -3px;
+  outline-color: #ffd89755;
+}
+.kick-surface span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 26px;
+  height: 26px;
+  border: 3px solid #ffdf86;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #121d29;
+  pointer-events: none;
+}
+.kick-score,
+.kick-help {
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 20px;
+  background: #081d20ec;
+  padding: 8px 14px;
+  font-size: clamp(12px, 2vmin, 16px);
+  text-align: center;
+}
+.kick-score {
+  top: var(--top);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  white-space: nowrap;
+}
+.kick-score strong,
+.kick-help b {
+  color: #ffdc81;
+}
+.kick-help {
+  bottom: var(--bottom);
+  width: max-content;
+  max-width: 90%;
+  pointer-events: none;
+}
+.kick-help button {
+  margin: auto;
+}
+.walk-view .kick-score button {
+  padding: 6px 10px;
+  min-height: 40px;
+  font-size: inherit;
+}
+.walk-view .walk-hud[hidden] {
+  display: none;
+}
+@media (max-width: 360px) {
+  .kick-score {
+    gap: 6px;
+    padding: 5px;
+  }
+}

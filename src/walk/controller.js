@@ -1,3 +1,4 @@
+import { matchCamera } from "./football";
 import { camera } from "./life";
 import { place, move, roomAt, clamp } from "./layout";
 
@@ -48,7 +49,7 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   let options = {};
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
   function ambient() {
-    if (!enabled || document.hidden || reduced || options.eco) return;
+    if (options.match || !enabled || document.hidden || reduced || options.eco) return;
     timer = setTimeout(schedule, scene.software ? 100 : 55);
   }
 
@@ -113,7 +114,11 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
       options.foot?.();
     }
     try {
-      scene.draw(camera(p, options, phase, Math.min(1, travel / dt / 3), clock, opening));
+      scene.draw(
+        options.match
+          ? matchCamera(options.match, now, canvas.width / canvas.height)
+          : camera(p, options, phase, Math.min(1, travel / dt / 3), clock, opening),
+      );
     } catch {
       unavailable();
       return;
@@ -126,7 +131,12 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
       update({ room, level: p.level, landing });
       last = key;
     }
-    const moving = turn || f || r || Math.abs(vx) + Math.abs(vz) > 0.012;
+    const moving =
+      (options.match?.shot && now - options.match.shot.start < 2150) ||
+      turn ||
+      f ||
+      r ||
+      Math.abs(vx) + Math.abs(vz) > 0.012;
     if (moving || lookId !== null) {
       // Reduce fragment work on devices that struggle during continuous motion.
       slow = gap > 27 ? slow + 1 : Math.max(0, slow - 1);
@@ -161,7 +171,15 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   listen(window, "blur", stop);
   listen(document, "visibilitychange", () => (document.hidden ? stop() : schedule()));
   listen(window, "keydown", (e) => {
-    if (options.portrait || !enabled || e.ctrlKey || e.altKey || e.metaKey || !actions.has(e.code))
+    if (
+      options.match ||
+      options.portrait ||
+      !enabled ||
+      e.ctrlKey ||
+      e.altKey ||
+      e.metaKey ||
+      !actions.has(e.code)
+    )
       return;
     e.preventDefault();
     if (e.code === "KeyE") {
@@ -174,7 +192,7 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   });
   listen(window, "keyup", (e) => keys.delete(e.code));
   listen(canvas, "pointerdown", (e) => {
-    if (options.portrait || !enabled || lookId !== null || e.button !== 0) return;
+    if (options.match || options.portrait || !enabled || lookId !== null || e.button !== 0) return;
     lookId = e.pointerId;
     canvas.setPointerCapture(lookId);
     x = e.clientX;
@@ -229,7 +247,12 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   listen(window, "focus", schedule);
   resize();
   return {
+    refresh: schedule,
     configure(settings) {
+      if (settings.match !== options.match) {
+        stop();
+        if (settings.match) p = place(4);
+      }
       // Give the chase camera space when changing modes against the entrance wall.
       if (settings.third && !options.third && Math.abs(p.x) < 0.1 && p.z > 4 && Math.abs(p.yaw) < 0.1) {
         move(p, 0, -2.2);

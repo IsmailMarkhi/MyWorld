@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import Penalty from "../components/Penalty";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Map, X, ArrowUpRight, Footprints, Move, DoorOpen } from "lucide-react";
 import { courtyard } from "./sound";
 import { rooms } from "./layout";
@@ -24,7 +25,7 @@ function loadArt(src) {
   );
 }
 const player = { name: "MARKHI", number: "10" };
-export default function Walk({ active, onRoom, onExit }) {
+export default function Walk({ startPitch, active, onRoom, onExit }) {
   const dialog = useRef(null),
     canvas = useRef(null),
     arrow = useRef(null),
@@ -38,6 +39,29 @@ export default function Walk({ active, onRoom, onExit }) {
   const ready = status === "ready";
   const fallback = status === "fallback";
   const action = actions[room];
+  const [match, play] = useState(() =>
+    startPitch
+      ? { reduced: matchMedia("(prefers-reduced-motion: reduce)").matches }
+      : null,
+  );
+  const refresh = useCallback(() => controller.current?.refresh(), []);
+  const visit = useCallback(
+    (i) => {
+      if (i !== 4) return onRoom(i);
+      setOptions((o) => ({
+        ...o,
+        portrait: false,
+        seated: false,
+        tour: false,
+      }));
+      play({ reduced: matchMedia("(prefers-reduced-motion: reduce)").matches });
+    },
+    [onRoom],
+  );
+  function quit() {
+    play(null);
+    controller.current?.jump(4);
+  }
   const [options, setOptions] = useState({ third: true });
   const [seen, setSeen] = useState([]);
   const [notice, setNotice] = useState("");
@@ -49,6 +73,7 @@ export default function Walk({ active, onRoom, onExit }) {
     if (!ready) return;
     controller.current?.configure({
       ...options,
+      match,
       foot: () => sound.current?.foot(),
     });
     const pause = () =>
@@ -56,7 +81,7 @@ export default function Walk({ active, onRoom, onExit }) {
     pause();
     document.addEventListener("visibilitychange", pause);
     return () => document.removeEventListener("visibilitychange", pause);
-  }, [active, menu, ready, options]);
+  }, [active, menu, ready, options, match]);
   useEffect(() => {
     if (ready && action)
       setSeen((list) => (list.includes(room) ? list : [...list, room]));
@@ -141,7 +166,7 @@ export default function Walk({ active, onRoom, onExit }) {
           stick: stick.current,
           arrow: arrow.current,
           update,
-          open: onRoom,
+          open: visit,
         });
         setStatus("ready");
       })
@@ -152,7 +177,7 @@ export default function Walk({ active, onRoom, onExit }) {
       cleanup();
       node.close();
     };
-  }, [onRoom, cpu]);
+  }, [visit, cpu]);
   useEffect(() => {
     controller.current?.setEnabled(active && ready && !menu);
   }, [active, ready, menu]);
@@ -187,7 +212,8 @@ export default function Walk({ active, onRoom, onExit }) {
       ref={dialog}
       onCancel={(e) => {
         e.preventDefault();
-        if (menu && !fallback) setMenu(false);
+        if (match && ready) quit();
+        else if (menu && !fallback) setMenu(false);
         else leave();
       }}
     >
@@ -196,7 +222,10 @@ export default function Walk({ active, onRoom, onExit }) {
         ref={canvas}
         aria-label="3D interior. Use WASD to walk and the left and right arrows to turn. Choose Rooms to jump directly."
       />
-      <div className="walk-hud">
+      {match && ready && (
+        <Penalty match={match} refresh={refresh} exit={quit} />
+      )}
+      <div className="walk-hud" hidden={!!match && ready}>
         <div className="walk-location" role="status">
           <small>{ready ? floors[level] : "Ismail Markhi"}</small>
           <strong>
@@ -234,7 +263,7 @@ export default function Walk({ active, onRoom, onExit }) {
       )}
       <div
         className="walk-controls"
-        hidden={!ready || menu || options.portrait}
+        hidden={!!match || !ready || menu || options.portrait}
       >
         <div ref={stick} aria-hidden="true" className="walk-stick">
           <span>
@@ -245,7 +274,7 @@ export default function Walk({ active, onRoom, onExit }) {
           <button
             className="walk-action"
             aria-keyshortcuts="E"
-            onClick={() => onRoom(room)}
+            onClick={() => visit(room)}
           >
             {action}
             <ArrowUpRight size={18} />

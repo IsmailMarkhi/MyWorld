@@ -85,8 +85,8 @@ export function software(canvas, art) {
       h = canvas.height;
       image = ctx.createImageData(w, h);
       depth = new Float32Array(w * h);
-      fx = fy = h * 0.5 * clamp((w / h) * 0.84, 0.81, 1.26);
     }
+    fx = fy = h * 0.5 * (p.zoom ?? clamp((w / h) * 0.84, 0.81, 1.26));
     depth.fill(0);
     image.data.fill(0);
     const floor = height(p),
@@ -98,7 +98,7 @@ export function software(canvas, art) {
     const live = animate(p);
     for (const range of [...ranges, { level: p.level, start: 0, count: live.length / 10, live: true }]) {
       const v = range.live ? live : vertices;
-      if (Math.abs(range.level - floor / rise) >= 1.02) continue;
+      if ((p.match && range.level !== 2) || Math.abs(range.level - floor / rise) >= 1.02) continue;
       for (let i = range.start * 10, end = i + range.count * 10; i < end; i += 30) {
         let mask = 31;
         for (let k = 0; k < 15; k += 5) {

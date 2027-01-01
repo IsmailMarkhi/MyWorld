@@ -127,7 +127,7 @@ export function renderer(canvas, art) {
   const data = buildRiad();
   const buffer = gl.createBuffer();
   gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, data.vertices.byteLength + 512 * 1024, gl.DYNAMIC_DRAW);
+  gl.bufferData(gl.ARRAY_BUFFER, data.vertices.byteLength + 1024 * 1024, gl.DYNAMIC_DRAW);
   gl.bufferSubData(gl.ARRAY_BUFFER, 0, data.vertices);
   const daylight = gl.getUniformLocation(program, "day"),
     seconds = gl.getUniformLocation(program, "seconds");
@@ -149,7 +149,7 @@ export function renderer(canvas, art) {
   function draw(p) {
     const y = height(p),
       ratio = canvas.width / canvas.height;
-    const zoom = clamp(ratio * 0.84, 0.81, 1.26);
+    const zoom = p.zoom ?? clamp(ratio * 0.84, 0.81, 1.26);
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.uniform1f(daylight, p.day ? 1 : 0);
@@ -160,7 +160,8 @@ export function renderer(canvas, art) {
     gl.uniform4f(angle, Math.sin(p.yaw), Math.cos(p.yaw), Math.sin(p.pitch), Math.cos(p.pitch));
     gl.uniform2f(scale, zoom / ratio, zoom);
     for (const { level, start, count } of orders[Math.round(y / rise)]) {
-      if (Math.abs(level - y / rise) < 1.02) gl.drawArrays(gl.TRIANGLES, start, count);
+      if ((!p.match || level === 2) && Math.abs(level - y / rise) < 1.02)
+        gl.drawArrays(gl.TRIANGLES, start, count);
     }
     if (live.length) gl.drawArrays(gl.TRIANGLES, data.vertices.length / 10, live.length / 10);
   }
