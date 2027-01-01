@@ -598,15 +598,6 @@ body:has(.house-dialog[open]) {
 .room-kit output {
   color: #ffe0a9;
 }
-.aim {
-  display: flex;
-  gap: 6px;
-}
-.aim button {
-  flex: 1;
-  padding: 6px;
-}
-.mini-pitch,
 .cut {
   position: relative;
   border-radius: 10px;
@@ -614,59 +605,11 @@ body:has(.house-dialog[open]) {
   height: 160px;
   background: linear-gradient(#172743, #fda161 39%, #33704b 40%, #164231);
 }
-.net {
-  position: absolute;
-  inset: 15% 13% 51%;
-  border: 3px solid ivory;
-  border-bottom: 0;
-  background:
-    repeating-linear-gradient(90deg, #fff4 0 1px, transparent 1px 8px),
-    repeating-linear-gradient(0deg, #fff4 0 1px, transparent 1px 8px);
-}
-.keeper,
-.shot,
 .cut span {
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
   font-size: 25px;
-}
-.keeper {
-  top: 24%;
-  color: orange;
-  font-style: normal;
-}
-.shot {
-  bottom: 6%;
-}
-.lane0 {
-  left: 22%;
-}
-.lane2 {
-  left: 78%;
-}
-.keeper[class*="lane"]:not(.laneundefined) {
-  animation: dive 0.55s ease-out;
-}
-.shot[class*="lane"]:not(.laneundefined) {
-  bottom: 56%;
-  font-size: 16px;
-  animation: kick 0.62s ease-out;
-}
-@keyframes kick {
-  from {
-    bottom: 6%;
-    left: 50%;
-    font-size: 28px;
-  }
-  70% {
-    bottom: 64%;
-  }
-}
-@keyframes dive {
-  from {
-    left: 50%;
-  }
 }
 .cut b {
   position: absolute;

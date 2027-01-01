@@ -1,3 +1,4 @@
+import Penalty from "./Penalty";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import { classify } from "./intent";
@@ -130,54 +131,6 @@ function Launch() {
         {name} · {Math.round((n * rate) / 100)} projected signups
       </output>
       <small>Scenario only. No customer data collected.</small>
-    </div>
-  );
-}
-function Penalty() {
-  const [game, set] = useState({ round: 0, score: 0 }),
-    [busy, lock] = useState(false);
-  useEffect(() => {
-    if (!busy) return;
-    const id = setTimeout(() => lock(false), 720);
-    return () => clearTimeout(id);
-  }, [busy]);
-  function shoot(aim) {
-    const keeper = Math.floor(Math.random() * 3);
-    lock(true);
-    set({ aim, keeper, round: game.round + 1, score: game.score + Number(keeper !== aim) });
-  }
-  return (
-    <div className="room-kit">
-      <strong>
-        Roof cup · {game.score} goals / {game.round} shots
-      </strong>
-      <div className="mini-pitch" key={game.round} aria-hidden="true">
-        <div className="net"></div>
-        <i className={"keeper lane" + game.keeper}>◆</i>
-        <span className={"shot lane" + game.aim}>⚽</span>
-      </div>
-      <output>
-        {!game.round
-          ? "Pick a corner. Five shots."
-          : busy
-            ? "In flight…"
-            : game.aim === game.keeper
-              ? "Saved!"
-              : "Goal!"}
-      </output>
-      <div className="aim">
-        {game.round < 5 ? (
-          ["Left", "Centre", "Right"].map((v, i) => (
-            <button key={v} disabled={busy} onClick={() => shoot(i)}>
-              {v}
-            </button>
-          ))
-        ) : (
-          <button disabled={busy} onClick={() => set({ round: 0, score: 0 })}>
-            Play again
-          </button>
-        )}
-      </div>
     </div>
   );
 }

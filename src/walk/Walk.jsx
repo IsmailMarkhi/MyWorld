@@ -23,58 +23,13 @@ function loadArt(src) {
     () => null,
   );
 }
-function CheckIn({ join }) {
-  const [name, setName] = useState("");
-  const [number, setNumber] = useState("");
-  return (
-    <form
-      className="arrival"
-      autoComplete="off"
-      onSubmit={(e) => {
-        e.preventDefault();
-        join({ name: name.trim() || "Guest", number: number || "10" });
-      }}
-    >
-      <img src="/work/riad.webp" alt="" />
-      <div>
-        <small>MOROCCO　 /　 PLAYER PASS</small>
-        <h2 tabIndex={-1}>Welcome to my riad</h2>
-        <p>Choose what goes on your shirt. Only visible in this tour.</p>
-        <div className="kit-fields">
-          <label>
-            Player name
-            <input
-              value={name}
-              maxLength={14}
-              placeholder="Guest"
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <label>
-            Jersey no.
-            <input
-              inputMode="numeric"
-              placeholder="10"
-              value={number}
-              onChange={(e) => setNumber(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
-            />
-          </label>
-        </div>
-        <button type="submit">Enter the riad →</button>
-        <button type="button" onClick={() => join({ name: "Guest", number: "10" })}>
-          Explore as guest
-        </button>
-      </div>
-    </form>
-  );
-}
+const player = { name: "MARKHI", number: "10" };
 export default function Walk({ active, onRoom, onExit }) {
   const dialog = useRef(null),
     canvas = useRef(null),
     arrow = useRef(null),
     stick = useRef(null),
     controller = useRef(null);
-  const [player, join] = useState(null);
   const art = useRef(null);
   const [cpu, setCpu] = useState(false);
   const [status, setStatus] = useState("loading");
@@ -83,7 +38,7 @@ export default function Walk({ active, onRoom, onExit }) {
   const ready = status === "ready";
   const fallback = status === "fallback";
   const action = actions[room];
-  const [options, setOptions] = useState({});
+  const [options, setOptions] = useState({ third: true });
   const [seen, setSeen] = useState([]);
   const [notice, setNotice] = useState("");
   const sound = useRef(null);
@@ -92,14 +47,19 @@ export default function Walk({ active, onRoom, onExit }) {
   useEffect(() => () => sound.current?.close(), []);
   useEffect(() => {
     if (!ready) return;
-    controller.current?.configure({ ...options, foot: () => sound.current?.foot() });
-    const pause = () => sound.current?.pause(!active || menu || document.hidden);
+    controller.current?.configure({
+      ...options,
+      foot: () => sound.current?.foot(),
+    });
+    const pause = () =>
+      sound.current?.pause(!active || menu || document.hidden);
     pause();
     document.addEventListener("visibilitychange", pause);
     return () => document.removeEventListener("visibilitychange", pause);
   }, [active, menu, ready, options]);
   useEffect(() => {
-    if (ready && action) setSeen((list) => (list.includes(room) ? list : [...list, room]));
+    if (ready && action)
+      setSeen((list) => (list.includes(room) ? list : [...list, room]));
   }, [ready, room, action]);
   useEffect(() => {
     if (!ready || !options.tour || !active || menu) return;
@@ -157,19 +117,26 @@ export default function Walk({ active, onRoom, onExit }) {
       }
     }
     if (!node.open) node.showModal();
-    if (!player) node.querySelector(".arrival h2")?.focus({ preventScroll: true });
-    art.current ??= Promise.all([loadArt("/craft.webp"), loadArt("/player.webp")]);
-    if (!player)
-      return () => {
-        node.close();
-      };
+    art.current ??= Promise.all([
+      loadArt("/craft.webp"),
+      loadArt("/player.webp"),
+    ]);
     target.addEventListener("webglcontextlost", unavailable);
-    Promise.all([import("./controller"), cpu ? import("./software") : import("./renderer"), art.current])
+    Promise.all([
+      import("./controller"),
+      cpu ? import("./software") : import("./renderer"),
+      art.current,
+    ])
       .then(([{ startWalk }, engine, [craft, face]]) => {
         if (disposed) return;
         controller.current = startWalk({
           canvas: target,
-          render: (screen) => (cpu ? engine.software : engine.renderer)(screen, { craft, face, player }),
+          render: (screen) =>
+            (cpu ? engine.software : engine.renderer)(screen, {
+              craft,
+              face,
+              player,
+            }),
           unavailable,
           stick: stick.current,
           arrow: arrow.current,
@@ -185,12 +152,13 @@ export default function Walk({ active, onRoom, onExit }) {
       cleanup();
       node.close();
     };
-  }, [onRoom, cpu, player]);
+  }, [onRoom, cpu]);
   useEffect(() => {
     controller.current?.setEnabled(active && ready && !menu);
   }, [active, ready, menu]);
   function leave() {
-    if (options.expanded && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+    if (options.expanded && document.fullscreenElement)
+      document.exitFullscreen().catch(() => {});
     dialog.current.close();
     onExit();
   }
@@ -223,19 +191,24 @@ export default function Walk({ active, onRoom, onExit }) {
         else leave();
       }}
     >
-      {!player && <CheckIn join={join} />}
       <canvas
         key={cpu ? "cpu" : "gpu"}
         ref={canvas}
         aria-label="3D interior. Use WASD to walk and the left and right arrows to turn. Choose Rooms to jump directly."
       />
       <div className="walk-hud">
-        <div className="walk-location" hidden={!player} role="status">
+        <div className="walk-location" role="status">
           <small>{ready ? floors[level] : "Ismail Markhi"}</small>
-          <strong>{ready ? (rooms[room]?.name ?? "Stairs") : "House tour"}</strong>
+          <strong>
+            {ready ? (rooms[room]?.name ?? "Stairs") : "House tour"}
+          </strong>
         </div>
         {ready && (
-          <button className="walk-map" aria-expanded={menu} onClick={() => setMenu(!menu)}>
+          <button
+            className="walk-map"
+            aria-expanded={menu}
+            onClick={() => setMenu(!menu)}
+          >
             <Map size={18} />
             Rooms
           </button>
@@ -244,7 +217,7 @@ export default function Walk({ active, onRoom, onExit }) {
           <X size={22} />
         </button>
       </div>
-      {player && status === "loading" && (
+      {status === "loading" && (
         <p role="status" className="walk-loading">
           Opening the house…
         </p>
@@ -252,19 +225,28 @@ export default function Walk({ active, onRoom, onExit }) {
       {ready && options.portrait && !menu && (
         <button
           className="resume-walk"
-          onClick={() => setOptions((o) => ({ ...o, portrait: false, third: true }))}
+          onClick={() =>
+            setOptions((o) => ({ ...o, portrait: false, third: true }))
+          }
         >
           Back to walking
         </button>
       )}
-      <div className="walk-controls" hidden={!ready || menu || options.portrait}>
+      <div
+        className="walk-controls"
+        hidden={!ready || menu || options.portrait}
+      >
         <div ref={stick} aria-hidden="true" className="walk-stick">
           <span>
             <Move size={20} />
           </span>
         </div>
         {action ? (
-          <button className="walk-action" aria-keyshortcuts="E" onClick={() => onRoom(room)}>
+          <button
+            className="walk-action"
+            aria-keyshortcuts="E"
+            onClick={() => onRoom(room)}
+          >
             {action}
             <ArrowUpRight size={18} />
             <kbd>E</kbd>
@@ -272,12 +254,24 @@ export default function Walk({ active, onRoom, onExit }) {
         ) : (
           <div className="walk-tip">
             <strong>{tip}</strong>
-            <span className="walk-keys">WASD to walk · Drag or use ← → to look</span>
-            <span className="walk-touch">Use the stick to walk · Swipe to look</span>
+            <span className="walk-keys">
+              WASD to walk · Drag or use ← → to look
+            </span>
+            <span className="walk-touch">
+              Use the stick to walk · Swipe to look
+            </span>
           </div>
         )}
-        <button className="map-tap" aria-label="Open floor map" onClick={() => setMenu(true)}>
-          <svg className="walk-plan" viewBox="-10.4 -9 20.8 15" aria-hidden="true">
+        <button
+          className="map-tap"
+          aria-label="Open floor map"
+          onClick={() => setMenu(true)}
+        >
+          <svg
+            className="walk-plan"
+            viewBox="-10.4 -9 20.8 15"
+            aria-hidden="true"
+          >
             <rect
               x="-9.4"
               y="-8"
@@ -297,7 +291,14 @@ export default function Walk({ active, onRoom, onExit }) {
                 strokeWidth=".24"
               />
             ) : (
-              <rect x=".6" y="-7" width="8" height="11" fill="#79cba8" opacity=".65" />
+              <rect
+                x=".6"
+                y="-7"
+                width="8"
+                height="11"
+                fill="#79cba8"
+                opacity=".65"
+              />
             )}
             <path
               d="M-2 -6.15V-1.15"
@@ -332,7 +333,14 @@ export default function Walk({ active, onRoom, onExit }) {
       {ready && !menu && (options.tour || options.seated) && (
         <button
           className="stop-guide"
-          onClick={() => setOptions((o) => ({ ...o, tour: false, seated: false, portrait: false }))}
+          onClick={() =>
+            setOptions((o) => ({
+              ...o,
+              tour: false,
+              seated: false,
+              portrait: false,
+            }))
+          }
         >
           {options.tour ? "Stop tour" : "Stand up"}
         </button>
@@ -351,7 +359,12 @@ export default function Walk({ active, onRoom, onExit }) {
               className="look-player"
               aria-label={`View avatar · ${player.name} #${player.number}`}
               onClick={() => {
-                setOptions((o) => ({ ...o, portrait: true, tour: false, seated: false }));
+                setOptions((o) => ({
+                  ...o,
+                  portrait: true,
+                  tour: false,
+                  seated: false,
+                }));
                 setMenu(false);
               }}
             >
@@ -384,19 +397,34 @@ export default function Walk({ active, onRoom, onExit }) {
                 >
                   Guided tour
                 </button>
-                <button aria-pressed={!!options.day} onClick={() => toggle("day")}>
+                <button
+                  aria-pressed={!!options.day}
+                  onClick={() => toggle("day")}
+                >
                   {options.day ? "Sunlight" : "Lanterns"}
                 </button>
                 <button
                   aria-pressed={!!options.third}
-                  onClick={() => setOptions((o) => ({ ...o, third: !o.third, seated: false }))}
+                  onClick={() =>
+                    setOptions((o) => ({
+                      ...o,
+                      third: !o.third,
+                      seated: false,
+                    }))
+                  }
                 >
                   {options.third ? "Third person" : "First person"}
                 </button>
-                <button aria-pressed={!!options.run} onClick={() => toggle("run")}>
+                <button
+                  aria-pressed={!!options.run}
+                  onClick={() => toggle("run")}
+                >
                   {options.run ? "Run" : "Walk"}
                 </button>
-                <button aria-pressed={!!options.eco} onClick={() => toggle("eco")}>
+                <button
+                  aria-pressed={!!options.eco}
+                  onClick={() => toggle("eco")}
+                >
                   {options.eco ? "Battery saver" : "Auto quality"}
                 </button>
                 <button aria-pressed={!!options.sound} onClick={audio}>
@@ -417,7 +445,9 @@ export default function Walk({ active, onRoom, onExit }) {
                 >
                   Sit on roof
                 </button>
-                {document.fullscreenEnabled && <button onClick={screen}>Fullscreen</button>}
+                {document.fullscreenEnabled && (
+                  <button onClick={screen}>Fullscreen</button>
+                )}
               </div>
               {notice && <p role="status">{notice}</p>}
             </>
@@ -430,7 +460,8 @@ export default function Walk({ active, onRoom, onExit }) {
                 aria-current={!fallback && room === i ? "location" : undefined}
                 onClick={() => go(i)}
               >
-                {actions[i] ? <DoorOpen size={17} /> : <Footprints size={17} />} {rooms[i].name}
+                {actions[i] ? <DoorOpen size={17} /> : <Footprints size={17} />}{" "}
+                {rooms[i].name}
                 {seen.includes(i) && <span aria-hidden="true">✓</span>}
                 <small>{floors[rooms[i].level]}</small>
               </button>
