@@ -1,3 +1,4 @@
+import { striker } from "./athletes";
 import { football } from "./football";
 import { mesh } from "./mesh";
 import { height, move, clamp } from "./layout";
@@ -55,7 +56,7 @@ function avatar(m, p) {
   const gait = Math.sin(p.phase) * p.stride;
   const hip = p.seated ? 0.51 : 0.88 + 0.038 * Math.abs(gait);
   group(p.x, height(p), p.z, -p.yaw, () => {
-    cylinder(0, 0.028, 0, 0.31, 0.005, p.kick !== undefined ? 0x163f32 : 0x543d36, 0, 0.7);
+    cylinder(0, 0.028, 0, 0.31, 0.005, 0x543d36, 0, 0.7);
     if (p.seated) {
       box(0, 0.21, 0, 0.45, 0.4, 0.45, 0x8f4726);
       box(0, 0.43, 0, 0.48, 0.065, 0.48, 0xe2a056);
@@ -146,32 +147,11 @@ function avatar(m, p) {
         p.seated ? 0.5 : 0.48 + lift * 0.09,
         p.seated ? -0.43 : swing * 0.17 - 0.07 - lift * 0.15,
       ];
-      if (p.kick !== undefined && p.kick > -0.17) {
-        const strike = clamp((p.kick + 0.17) / 0.17, 0, 1),
-          follow = clamp(p.kick / 0.14, 0, 1),
-          reset = clamp((p.kick - 0.14) / 0.38, 0, 1);
-        if (s === 1) {
-          foot[2] = (0.48 - 0.93 * strike - 0.24 * follow) * (1 - reset);
-          foot[1] = 0.105 + (0.32 * (1 - strike) + 0.38 * follow) * (1 - reset);
-          knee[2] = (-0.07 - 0.22 * strike) * (1 - reset);
-          knee[1] += 0.16 * follow * (1 - reset);
-        } else {
-          foot[2] = 0;
-          foot[1] = 0.09;
-        }
-      }
       rod([x, hip, 0], knee, 0.097, pants, 6);
-      rod(knee, foot, 0.078, p.kick !== undefined ? 0x12625c : pants, 6);
+      rod(knee, foot, 0.078, pants, 6);
       box(x, foot[1] - 0.013, foot[2] - 0.053, 0.15, 0.126, 0.265, 0xffeed3);
       const elbow = [s * 0.297, hip + 0.21, p.seated ? -0.08 : -swing * 0.16];
       const hand = [s * 0.252, hip + (p.seated ? 0.08 : 0.015), p.seated ? -0.32 : -0.12 - swing * 0.29];
-      if (p.kick !== undefined) {
-        const balance = clamp(1 - Math.abs(p.kick) / 0.42, 0, 1);
-        elbow[0] += s * 0.15 * balance;
-        hand[0] += s * 0.39 * balance;
-        hand[1] += 0.27 * balance;
-        hand[2] += s * 0.21 * balance;
-      }
       rod([s * 0.19, hip + 0.45, 0], elbow, 0.083, coat, 6);
       rod(elbow, hand, 0.069, coat, 6);
       ball(...hand, 0.075, skin, 6);
@@ -180,8 +160,10 @@ function avatar(m, p) {
   });
 }
 // Only moving objects enter the streaming buffer. Keep the building on the GPU.
+let footballStream;
 export function animate(p) {
-  const m = mesh(),
+  // Both renderers consume this array synchronously before the next frame.
+  const m = mesh(p.match ? (footballStream ??= new Float32Array(262144)) : null),
     t = p.clock || 0;
   if (p.level === 0) {
     m.group(1.47, 0, -1.84, 0, () => {
@@ -238,6 +220,7 @@ export function animate(p) {
     m.ball(0, y + 2.83, 1.23, 0.299, 0xffaa51, 8, 1.75 + 0.17 * Math.sin(t * 3));
   }
   if (p.level === 2) football(m, p);
-  if (p.actor) avatar(m, p.actor);
+  if (p.match) striker(m, p.actor);
+  else if (p.actor) avatar(m, p.actor);
   return m.build();
 }

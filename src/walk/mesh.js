@@ -1,6 +1,7 @@
 import { M } from "./materials";
 
-export function mesh() {
+export function mesh(stream) {
+  let cursor = 0;
   const values = [];
   let pose = [0, 0, 0, 0, 1];
   const colors = new Map();
@@ -36,7 +37,19 @@ export function mesh() {
       [startU, v + offset],
     ];
     for (const i of c === d ? [0, 1, 2] : [0, 1, 2, 0, 2, 3])
-      values.push(...pts[i], ...uv[i], r, g, blue, mat, light);
+      if (stream) {
+        const point = pts[i];
+        stream[cursor++] = point[0];
+        stream[cursor++] = point[1];
+        stream[cursor++] = point[2];
+        stream[cursor++] = uv[i][0];
+        stream[cursor++] = uv[i][1];
+        stream[cursor++] = r;
+        stream[cursor++] = g;
+        stream[cursor++] = blue;
+        stream[cursor++] = mat;
+        stream[cursor++] = light;
+      } else values.push(...pts[i], ...uv[i], r, g, blue, mat, light);
   }
   function front(x, y, z, w, h, color, mat = 0, u = 1, v = 1, light = 1, offset = 0) {
     const l = x - w / 2,
@@ -133,7 +146,7 @@ export function mesh() {
     front(x, y, z + 0.037, w, h, 0xffffff, M.labels, 1, 0.12, 1.17, id / 8 + 0.002);
   }
   return {
-    count: () => values.length / 10,
+    count: () => (stream ? cursor : values.length) / 10,
     group,
     quad,
     box,
@@ -144,6 +157,6 @@ export function mesh() {
     ball,
     ring,
     panel,
-    build: () => new Float32Array(values),
+    build: () => (stream ? stream.subarray(0, cursor) : new Float32Array(values)),
   };
 }

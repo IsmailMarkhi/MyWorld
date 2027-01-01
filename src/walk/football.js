@@ -1,3 +1,4 @@
+import { drawKeeper } from "./athletes";
 import { clamp, height, place } from "./layout";
 
 const sat = (v) => clamp(v, 0, 1);
@@ -25,7 +26,9 @@ function keeper(shot, time) {
     y = shot?.y ?? 1;
   const dir = Math.sign(x),
     wide = sat(Math.abs(x) / 1.45);
-  const t = sat((time - 0.095) / 0.34),
+  const pushOff = sat((time + 0.13) / 0.21) * (1 - sat((time - 0.08) / 0.15));
+  const raw = sat((time - 0.08) / 0.38);
+  const t = raw * raw * (3 - 2 * raw),
     land = sat((time - 0.5) / 0.32);
   const reach = t * (1 - 0.34 * land);
   const angle = -dir * wide * (t * 1.29 + land * 0.22);
@@ -33,26 +36,30 @@ function keeper(shot, time) {
     s = Math.sin(angle);
   const dx = dir * wide * (0.98 * t + 0.27 * land);
   const dy = mix(
-    0.84 + (0.28 * Math.sin(t * Math.PI) + clamp(y - 1.36, -0.61, 0.43) * t) * wide,
-    0.83 - 0.57 * wide,
+    0.84 - 0.092 * pushOff + (0.28 * Math.sin(t * Math.PI) + clamp(y - 1.36, -0.61, 0.43) * t) * wide,
+    0.81 - 0.55 * wide,
     land,
   );
   const joint = (u, v, z) => [dx + u * c - v * s, dy + u * s + v * c, -5.99 + z];
   const hips = joint(0, 0, 0),
-    neck = joint(0, 0.51, 0),
-    head = joint(0, 0.69, 0.03);
+    neck = joint(0, 0.54, 0.095 * (1 - t)),
+    head = joint(0, 0.71, 0.045 + 0.13 * (1 - t));
   const limbs = [-1, 1].map((k) => {
     const push = k * dir * wide;
-    const ankle = joint(0.32 * k, -0.73 + reach * (0.11 + 0.16 * push), 0.03 + 0.18 * push * t);
+    const ankle = joint(
+      (0.3 + 0.07 * pushOff) * k,
+      -0.73 + 0.09 * pushOff + reach * (0.085 - 0.07 * push),
+      0.03 + 0.18 * push * t,
+    );
     ankle[1] = Math.max(0.11, ankle[1]);
-    const knee = joint(0.23 * k, -0.34 + 0.14 * push * t, 0.18);
+    const knee = joint(0.22 * k, -0.35 + 0.085 * push * t, 0.21 + 0.11 * pushOff);
     knee[1] = Math.max(0.15, knee[1]);
-    const shoulder = joint(k * 0.17, 0.43, 0);
-    const elbow = joint(k * 0.34, 0.22 + reach * 0.44, 0.14);
+    const shoulder = joint(k * 0.195, 0.46, 0.08 * (1 - t));
+    const elbow = joint(k * 0.35, 0.21 + reach * 0.5, 0.125);
     const glove = joint(
-      k * (0.44 - 0.22 * reach),
-      0.08 + reach * (0.89 + clamp(y - 1, -0.46, 0.12)),
-      0.26,
+      k * (0.425 - 0.19 * reach),
+      0.065 + reach * (0.91 + clamp(y - 1, -0.46, 0.12)),
+      0.32 - 0.13 * t,
     );
     glove[1] = Math.max(0.12, glove[1]);
     elbow[1] = Math.max(0.13, elbow[1]);
@@ -102,44 +109,19 @@ export function kick(target, ms) {
     side > 2.49 || shot.y > 2.52 ? "Miss" : side > 2.12 || shot.y > 2.15 ? "Woodwork" : "Goal";
   return shot;
 }
-function drawKeeper(m, g) {
-  const ink = 0x172034,
-    amber = 0xff9423,
-    skin = 0x9e5535;
-  const limb = (a, b, r, color, end = r) => m.rod(a, b, r, color, 7, 0, 1, end);
-  limb(g.hips, g.neck, 0.16, amber, 0.218);
-  limb(g.limbs[0].shoulder, g.limbs[1].shoulder, 0.105, amber);
-  limb(
-    g.limbs[0].shoulder.map((n, i) => (i === 2 ? n + 0.19 : n)),
-    g.limbs[1].shoulder.map((n, i) => (i === 2 ? n + 0.19 : n)),
-    0.023,
-    ink,
-  );
-  limb(g.neck, g.head, 0.09, skin);
-  m.ball(...g.head, 0.145, skin, 9);
-  const [x, y, z] = g.head;
-  m.ball(x, y + 0.074, z - 0.025, 0.134, 0x231916, 8);
-  for (const side of [-1, 1]) m.ball(x + 0.056 * side, y + 0.012, z + 0.131, 0.015, ink, 4);
-  for (const l of g.limbs) {
-    limb(g.hips, l.knee, 0.115, ink, 0.096);
-    limb(l.knee, l.ankle, 0.083, 0xf28a26, 0.052);
-    m.box(...l.ankle, 0.145, 0.12, 0.255, ink);
-    limb(l.shoulder, l.elbow, 0.092, amber, 0.076);
-    limb(l.elbow, l.glove, 0.075, ink, 0.054);
-    m.ball(...l.glove, 0.114, 0xfff7d8, 7);
-  }
-}
 export function matchCamera(match, now, ratio) {
   const shot = match.shot;
   const elapsed = shot ? (now - shot.start) / 1000 : 0;
   const time = elapsed - 0.82,
     run = sat(elapsed / 0.82);
+  const recover = sat((time + 0.065) / 0.45);
+  const start = clamp(ratio * 0.89, 0.41, 0.78);
   const actor = {
     ...place(4),
-    x: 4.6 - mix(clamp(ratio * 0.89, 0.41, 0.78), 0.107, run),
-    z: mix(1.04, spot + 0.45, run),
-    phase: run * 2.5 * Math.PI,
-    stride: shot ? sat(-time * 6) * sat(elapsed * 8) : 0,
+    x: 4.6 - mix(start, 0.107, run) - 0.046 * Math.sin(Math.PI * recover),
+    z: mix(1.04, spot + 0.3, run) - 0.29 * recover,
+
+    start,
     kick: shot ? time : -1,
   };
   const follow = shot && !match.reduced ? sat(time / 0.78) : 0;
