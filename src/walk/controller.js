@@ -161,7 +161,8 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   listen(window, "blur", stop);
   listen(document, "visibilitychange", () => (document.hidden ? stop() : schedule()));
   listen(window, "keydown", (e) => {
-    if (!enabled || e.ctrlKey || e.altKey || e.metaKey || !actions.has(e.code)) return;
+    if (options.portrait || !enabled || e.ctrlKey || e.altKey || e.metaKey || !actions.has(e.code))
+      return;
     e.preventDefault();
     if (e.code === "KeyE") {
       const id = roomAt(p);
@@ -173,7 +174,7 @@ export function startWalk({ canvas, stick, arrow, update, open, render, unavaila
   });
   listen(window, "keyup", (e) => keys.delete(e.code));
   listen(canvas, "pointerdown", (e) => {
-    if (!enabled || lookId !== null || e.button !== 0) return;
+    if (options.portrait || !enabled || lookId !== null || e.button !== 0) return;
     lookId = e.pointerId;
     canvas.setPointerCapture(lookId);
     x = e.clientX;

@@ -15,12 +15,67 @@ const actions = [
   "Open library",
   "Meet Ismail",
 ];
+function loadArt(src) {
+  const img = new Image();
+  img.src = src;
+  return img.decode().then(
+    () => img,
+    () => null,
+  );
+}
+function CheckIn({ join }) {
+  const [name, setName] = useState("");
+  const [number, setNumber] = useState("");
+  return (
+    <form
+      className="arrival"
+      autoComplete="off"
+      onSubmit={(e) => {
+        e.preventDefault();
+        join({ name: name.trim() || "Guest", number: number || "10" });
+      }}
+    >
+      <img src="/work/riad.webp" alt="" />
+      <div>
+        <small>MOROCCO　 /　 PLAYER PASS</small>
+        <h2 tabIndex={-1}>Welcome to my riad</h2>
+        <p>Choose what goes on your shirt. Only visible in this tour.</p>
+        <div className="kit-fields">
+          <label>
+            Player name
+            <input
+              value={name}
+              maxLength={14}
+              placeholder="Guest"
+              onChange={(e) => setName(e.target.value)}
+            />
+          </label>
+          <label>
+            Jersey no.
+            <input
+              inputMode="numeric"
+              placeholder="10"
+              value={number}
+              onChange={(e) => setNumber(e.target.value.replace(/[^0-9]/g, "").slice(0, 2))}
+            />
+          </label>
+        </div>
+        <button type="submit">Enter the riad →</button>
+        <button type="button" onClick={() => join({ name: "Guest", number: "10" })}>
+          Explore as guest
+        </button>
+      </div>
+    </form>
+  );
+}
 export default function Walk({ active, onRoom, onExit }) {
   const dialog = useRef(null),
     canvas = useRef(null),
     arrow = useRef(null),
     stick = useRef(null),
     controller = useRef(null);
+  const [player, join] = useState(null);
+  const art = useRef(null);
   const [cpu, setCpu] = useState(false);
   const [status, setStatus] = useState("loading");
   const [{ room, level, landing }, update] = useState({ room: 5, level: 0 });
@@ -101,14 +156,20 @@ export default function Walk({ active, onRoom, onExit }) {
         setCpu(true);
       }
     }
-    node.showModal();
+    if (!node.open) node.showModal();
+    if (!player) node.querySelector(".arrival h2")?.focus({ preventScroll: true });
+    art.current ??= Promise.all([loadArt("/craft.webp"), loadArt("/player.webp")]);
+    if (!player)
+      return () => {
+        node.close();
+      };
     target.addEventListener("webglcontextlost", unavailable);
-    Promise.all([import("./controller"), cpu ? import("./software") : import("./renderer")])
-      .then(([{ startWalk }, engine]) => {
+    Promise.all([import("./controller"), cpu ? import("./software") : import("./renderer"), art.current])
+      .then(([{ startWalk }, engine, [craft, face]]) => {
         if (disposed) return;
         controller.current = startWalk({
           canvas: target,
-          render: cpu ? engine.software : engine.renderer,
+          render: (screen) => (cpu ? engine.software : engine.renderer)(screen, { craft, face, player }),
           unavailable,
           stick: stick.current,
           arrow: arrow.current,
@@ -124,7 +185,7 @@ export default function Walk({ active, onRoom, onExit }) {
       cleanup();
       node.close();
     };
-  }, [onRoom, cpu]);
+  }, [onRoom, cpu, player]);
   useEffect(() => {
     controller.current?.setEnabled(active && ready && !menu);
   }, [active, ready, menu]);
@@ -138,7 +199,7 @@ export default function Walk({ active, onRoom, onExit }) {
       onRoom(i);
       return;
     }
-    setOptions((o) => ({ ...o, tour: false, seated: false }));
+    setOptions((o) => ({ ...o, tour: false, seated: false, portrait: false }));
     controller.current?.jump(i);
     setMenu(false);
     dialog.current.querySelector(".walk-map").focus({ preventScroll: true });
@@ -162,13 +223,14 @@ export default function Walk({ active, onRoom, onExit }) {
         else leave();
       }}
     >
+      {!player && <CheckIn join={join} />}
       <canvas
         key={cpu ? "cpu" : "gpu"}
         ref={canvas}
         aria-label="3D interior. Use WASD to walk and the left and right arrows to turn. Choose Rooms to jump directly."
       />
       <div className="walk-hud">
-        <div className="walk-location" role="status">
+        <div className="walk-location" hidden={!player} role="status">
           <small>{ready ? floors[level] : "Ismail Markhi"}</small>
           <strong>{ready ? (rooms[room]?.name ?? "Stairs") : "House tour"}</strong>
         </div>
@@ -182,12 +244,20 @@ export default function Walk({ active, onRoom, onExit }) {
           <X size={22} />
         </button>
       </div>
-      {status === "loading" && (
+      {player && status === "loading" && (
         <p role="status" className="walk-loading">
           Opening the house…
         </p>
       )}
-      <div className="walk-controls" hidden={!ready || menu}>
+      {ready && options.portrait && !menu && (
+        <button
+          className="resume-walk"
+          onClick={() => setOptions((o) => ({ ...o, portrait: false, third: true }))}
+        >
+          Back to walking
+        </button>
+      )}
+      <div className="walk-controls" hidden={!ready || menu || options.portrait}>
         <div ref={stick} aria-hidden="true" className="walk-stick">
           <span>
             <Move size={20} />
@@ -262,7 +332,7 @@ export default function Walk({ active, onRoom, onExit }) {
       {ready && !menu && (options.tour || options.seated) && (
         <button
           className="stop-guide"
-          onClick={() => setOptions((o) => ({ ...o, tour: false, seated: false }))}
+          onClick={() => setOptions((o) => ({ ...o, tour: false, seated: false, portrait: false }))}
         >
           {options.tour ? "Stop tour" : "Stand up"}
         </button>
@@ -277,6 +347,19 @@ export default function Walk({ active, onRoom, onExit }) {
               : "Walk through the arches or take the tiled stairs to the next floor."}
           </p>
           {!fallback && (
+            <button
+              className="look-player"
+              aria-label={`View avatar · ${player.name} #${player.number}`}
+              onClick={() => {
+                setOptions((o) => ({ ...o, portrait: true, tour: false, seated: false }));
+                setMenu(false);
+              }}
+            >
+              <img src="/player.webp" alt="" width="34" height="34" />
+              View avatar · {player?.name} #{player?.number}
+            </button>
+          )}
+          {!fallback && (
             <>
               <p role="status">
                 {seen.length} / 7 visited ·{" "}
@@ -289,7 +372,13 @@ export default function Walk({ active, onRoom, onExit }) {
                   onClick={() => {
                     tourIndex.current = 0;
                     controller.current?.jump(5);
-                    setOptions((o) => ({ ...o, tour: true, seated: false, third: false }));
+                    setOptions((o) => ({
+                      ...o,
+                      tour: true,
+                      seated: false,
+                      portrait: false,
+                      third: false,
+                    }));
                     setMenu(false);
                   }}
                 >
@@ -316,7 +405,13 @@ export default function Walk({ active, onRoom, onExit }) {
                 <button
                   onClick={() => {
                     controller.current?.jump(4);
-                    setOptions((o) => ({ ...o, third: true, seated: true, tour: false }));
+                    setOptions((o) => ({
+                      ...o,
+                      third: true,
+                      portrait: false,
+                      seated: true,
+                      tour: false,
+                    }));
                     setMenu(false);
                   }}
                 >

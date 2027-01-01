@@ -3,8 +3,8 @@ import { M } from "./materials";
 import { stairs, rise } from "./layout";
 const cream = 0xffdeb5,
   white = 0xffffff,
-  shell = 0xf8ad7b,
-  oak = 0x904826,
+  shell = 0xffc496,
+  oak = 0xc88b60,
   dark = 0x422526,
   brass = 0xe3a652,
   teal = 0x195960,
@@ -43,6 +43,9 @@ export function buildRiad() {
   }
   function lamp(x, y, z, s = 1) {
     const r = 0.2 * s;
+    for (const band of [0.06, 0.44]) cylinder(x, y + band * s, z, r * 1.05, 0.025 * s, 0x844a23);
+    cylinder(x, y - 0.14 * s, z, 0.038 * s, 0.084 * s, brass, 0, 1, 0.06 * s);
+
     cylinder(x, y, z, r, 0.035 * s, brass);
     cylinder(x, y + 0.035 * s, z, r, 0.46 * s, 0xffc16b, M.lantern, 2.35, r, 8);
     cylinder(x, y + 0.49 * s, z, r * 1.14, 0.2 * s, brass, 0, 1, 0.04 * s, 8);
@@ -64,7 +67,7 @@ export function buildRiad() {
   function wall(x, z, w, angle = 0, paint = shell) {
     group(x, 0, z, angle, () => {
       front(0, 2.05, 0, w, 4.1, paint, M.plaster, w / 3, 1.2);
-      front(0, 0.49, 0.011, w, 0.98, white, M.tile, w / 1.55, 0.65);
+      front(0, 0.49, 0.011, w, 0.98, white, M.tile, w / 0.87, 1);
       box(0, 1, 0.025, w, 0.07, 0.06, teal);
       box(0, 0.085, 0.03, w, 0.17, 0.07, dark, M.wood, 1);
       box(0, 3.87, 0.055, w, 0.21, 0.15, oak, M.wood, 2);
@@ -132,7 +135,7 @@ export function buildRiad() {
       const z = bottom - d * (i + 0.5),
         y = h * (i + 1);
       box(x, y - h / 2, z, east - west, h, d, cream, M.stone);
-      front(x, y - h / 2, z + d / 2 + 0.002, east - west, h, white, M.tile, 2, 0.133);
+      front(x, y - h / 2, z + d / 2 + 0.002, east - west, h, white, M.tile, 5, 0.34);
       box(x, y - 0.012, z + d / 2, 0.01 + east - west, 0.025, 0.06, oak);
       if (i % 2 === 0) box(east, y + 0.45, z, 0.075, 0.94, 0.075, teal);
     }
@@ -239,6 +242,38 @@ export function buildRiad() {
       for (const sign of [-1, 1]) box(sign * 6.55, 3.94, z, 5.68, 0.13, 0.19, dark, M.wood, 1);
     }
     floor(0, 0.014, 1.35, 4.89, 4.67, white, M.rug);
+    for (const side of [-1, 1]) {
+      // The tiled portal and carved soffit frame the view into each room.
+      group(side * 3.6, 0, 0.75, (-side * pi) / 2, () => {
+        for (const k of [-1, 1]) {
+          front(k * 1.91, 1.4, 0.18, 0.28, 2.77, white, M.tile, 0.5, 4);
+          box(k * 1.76, 1.17, 0.19, 0.075, 2.34, 0.11, brass);
+          for (let j = 0; j < 6; j++) box(k * 1.77, 0.2 + j * 0.36, 0.21, 0.118, 0.036, 0.14, cream);
+        }
+        for (let i = 0; i < 19; i++) {
+          const a = ((i + 0.5) * pi) / 19;
+          ball(1.89 * Math.cos(a), 2.1 + 1.63 * Math.sin(a), 0.18, 0.067, brass, 4, 1.28);
+        }
+      });
+      group(side * 6.57, 0, 4.93, pi, () => {
+        for (let j = -1; j <= 1; j++) {
+          box(j * 1.2, 0.98, 0.5, 0.73, 0.62, 0.27, cream, M.rug);
+          box(j * 1.2, 1.29, 0.5, 0.75, 0.025, 0.276, brass);
+        }
+        cylinder(0, 0, 1.04, 0.22, 0.39, oak, M.wood, 1, 0.13);
+        cylinder(0, 0.39, 1.04, 0.54, 0.064, brass, 0, 1, 0.54, 12);
+        cylinder(0, 0.46, 1.04, 0.163, 0.205, brass, 0, 1, 0.068);
+        for (const k of [-1, 1]) cylinder(0.294 * k, 0.46, 1.04, 0.066, 0.121, teal);
+      });
+    }
+    if (!up) {
+      floor(1.47, 0.013, -1.84, 2.13, 2.13, white, M.tile, 3, 3);
+      for (const k of [-1, 1]) {
+        const x = 1.47 + k * 0.91;
+        lamp(x, 0.22, -2.52, 0.88);
+        cylinder(x, 0.02, -2.52, 0.195, 0.18, brass);
+      }
+    }
     cylinder(0, 3.48, 1.23, 0.025, 0.64, brass);
     lamp(0, 2.6, 1.23, 1.32);
     group(3.4, 0, -3.81, -pi / 2, () => {
@@ -333,6 +368,15 @@ export function buildRiad() {
         }
       }
     }
+    if (shop) {
+      for (const k of [-1, 1]) {
+        box(k * 1.27, 1.18, 1.06, 0.61, 0.44, 0.58, 0xd49c61);
+        box(k * 1.27, 1.18, 1.06, 0.082, 0.45, 0.59, cream);
+        front(k * 1.27, 1.19, 1.362, 0.26, 0.148, cream);
+        for (let j = 0; j < 4; j++)
+          box(k * 1.27 + 0.035 * j - 0.065, 1.2, 1.366, 0.016, 0.084, 0.01, dark);
+      }
+    }
     if (code) {
       box(0, 1.062, 0.75, 1.58, 0.2, 1.13, cream);
       box(0, 1.78, 0.74, 1.74, 1.26, 1.18, 0xf7d6a0);
@@ -344,6 +388,14 @@ export function buildRiad() {
         for (let j = 0; j < 3; j++)
           box((i - 6) * 0.09, 1.033, 1.34 + j * 0.084, 0.076, 0.025, 0.065, i === 12 ? 0xf26836 : white);
       lamp(-1.54, 0.98, 1, 0.82);
+      for (let j = 0; j < 3; j++) {
+        box(1.38, 1.009 + j * 0.085, 0.58, 0.66, 0.078, 0.44, [dark, teal, cream][j]);
+        box(1.38, 1.009 + j * 0.085, 0.8, 0.61, 0.047, 0.018, cream);
+      }
+      for (const k of [-1, 1]) {
+        box(k * 0.411, 0.68, 2.36, 0.066, 0.39, 0.51, oak, M.wood);
+        box(k * 0.411, 0.881, 2.36, 0.083, 0.066, 0.6, brass);
+      }
       cylinder(1.44, 0.96, 1.1, 0.125, 0.25, teal);
       cylinder(0, 0, 2.37, 0.31, 0.09, black);
       cylinder(0, 0.08, 2.37, 0.062, 0.42, black);

@@ -17,7 +17,7 @@ export const M = {
   panels: 14,
   stone: 15,
 };
-export function makeAtlas(compact) {
+export function makeAtlas(compact, { craft, face, player }) {
   const canvas = document.createElement("canvas");
   const ratio = compact ? 0.5 : 1;
   canvas.width = canvas.height = 2048 * ratio;
@@ -176,13 +176,50 @@ export function makeAtlas(compact) {
   tile(M.grass, "#478561");
   fill("#38795d", 0, 0, 256, 512);
   noise(33000, 2, 5);
-  tile(M.lantern, "#ffc256");
-  for (let x = 16; x < 512; x += 32) for (let y = 16; y < 512; y += 32) star(x, y, 16, "#743311", 4);
+  tile(M.lantern, "#562706");
+  for (let x = 32; x < 512; x += 64)
+    for (let y = 32; y < 512; y += 64) {
+      star(x, y, 32, "#ffbd43", 8);
+      star(x, y, 25, "#fff7ad", 8);
+      circle(x + 32, y + 32, 9, "#ffe393");
+    }
   tile(M.panels, "#b66033");
   for (let x = 0; x < 512; x += 128)
     for (let i = 0; i < 7; i++)
       rect(i % 2 ? "#6e2f17" : "#d48c4c", x + i * 6, 6 + i * 6, 128 - i * 12, 500 - i * 12, 5);
   tile(M.stone, "#eee0ce");
   noise(24000, 4, 2);
+  if (craft) {
+    const half = craft.width / 2;
+    for (const [i, id] of [M.tile, M.plaster, M.wood, M.rug].entries()) {
+      c.setTransform(ratio, 0, 0, ratio, 512 * ratio * (id % 4), 512 * ratio * Math.floor(id / 4));
+      c.globalAlpha = [1, 0.46, 0.65, 1][i];
+      c.drawImage(
+        craft,
+        (i % 2) * half + 4,
+        Math.floor(i / 2) * half + 4,
+        half - 8,
+        half - 8,
+        0,
+        0,
+        512,
+        512,
+      );
+    }
+    c.globalAlpha = 1;
+  }
+  tile(13, "#11635d");
+  if (face) c.drawImage(face, 0, 0, 512, 356);
+  else {
+    fill("#bc7855", 0, 0, 512, 356);
+    for (const x of [185, 327]) circle("#281918", x, 164, 12);
+  }
+  c.fillStyle = "#ffe2a2";
+  c.textAlign = "center";
+  c.textBaseline = "middle";
+  c.font = "bold 35px sans-serif";
+  c.fillText(player.name.toUpperCase(), 256, 389, 435);
+  c.font = "bold 93px sans-serif";
+  c.fillText(player.number, 256, 461);
   return canvas;
 }

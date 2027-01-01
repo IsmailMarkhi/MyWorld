@@ -45,10 +45,11 @@ void main(){
  float power=shade.a;
  vec3 p=point;
  vec3 col=albedo*power;
+ if(tile==13.){pixel=vec4(t.rgb*shade.a,1.);return;}
  if(power<1.55 && tile!=8.){
    float h=p.y<4.13?p.y:p.y<8.32?p.y-4.2:p.y-8.4;
    vec3 local=vec3(abs(p.x),h,p.z);
-   vec3 light=vec3(.52,.45,.44);
+   vec3 light=vec3(.39,.345,.395);
    float hall=falloff((local-vec3(0.,2.8,1.4))*.47);
    float nearWall=falloff((local-vec3(3.15,2.25,2.9))*.79)+falloff((local-vec3(3.15,2.25,-1.44))*.79);
    float lamp=falloff((local-vec3(7.4,2.6,.8))*.53);
@@ -64,7 +65,15 @@ void main(){
      float radius=distance(p.xz,vec2(1.47,-1.84));
      light*=.56+.44*smoothstep(.73,1.1,radius);
    }
+   float floorMask=1.-smoothstep(.01,.09,abs(h));
+   float desk=smoothstep(7.05,8.82,local.x)*(1.-smoothstep(1.97,2.55,abs(p.z-.76)));
+   float occlusion=smoothstep(.0,.61,min(abs(local.x-9.34),abs(p.z-4.95)));
+   light*=1.-floorMask*(desk*.49+.31*(1.-occlusion));
+   float da=length(vec2(p.x-1.47,p.z+1.84));
+   if(p.y<.07)light+=vec3(.64,.39,.13)*pow(max(0.,1.-abs(da-1.04)),4.);
    col*=light;
+   col+=vec3(1.,.54,.2)*.23*pow(hall,3.);
+   if(tile==3.||tile==1.)col+=vec3(.23,.15,.09)*pow(max(0.,nearWall*.74),3.);
  }
  float d=distance(eye,point);
  float haze=smoothstep(5.,38.,d)*.44;
@@ -79,10 +88,11 @@ void main(){
   col=mix(col,col*vec3(.96,1.06,1.15)+vec3(.028,.057,.084),.75);
   if(tile==8.)col=mix(vec3(.98,.8,.61),vec3(.21,.65,.92),clamp(.5+(p.y-eye.y)*.06,0.,1.));
  }
+ col=col/(1.+max(col-.72,vec3(0.))*.57);
  pixel=vec4(col,1.);
 }`;
 
-export function renderer(canvas) {
+export function renderer(canvas, art) {
   const gl = canvas.getContext("webgl2", {
     alpha: false,
     antialias: false,
@@ -106,7 +116,7 @@ export function renderer(canvas) {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(program));
   gl.useProgram(program);
   const compact = matchMedia("(pointer:coarse)").matches;
-  const atlas = makeAtlas(compact);
+  const atlas = makeAtlas(compact, art);
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);

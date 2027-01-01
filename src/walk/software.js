@@ -5,10 +5,10 @@ import { clamp, height, rise } from "./layout";
 
 // Canvas2D path for browsers without a usable WebGL context. Same geometry,
 // collision model and camera. Clip in camera space before dividing by depth.
-export function software(canvas) {
+export function software(canvas, art) {
   const ctx = canvas.getContext("2d", { alpha: false });
   if (!ctx) throw Error("No canvas");
-  const atlas = makeAtlas(true),
+  const atlas = makeAtlas(true, art),
     side = atlas.width,
     tileSize = side / 4;
   const tex = atlas.getContext("2d").getImageData(0, 0, side, side).data;
